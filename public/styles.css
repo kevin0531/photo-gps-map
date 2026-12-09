@@ -78,10 +78,6 @@ button {
   display: none !important;
 }
 
-.label-short {
-  display: none;
-}
-
 .sr-file-input {
   position: absolute;
   width: 1px;
@@ -544,12 +540,14 @@ button {
   left: 50%;
   transform: translateX(-50%);
   z-index: 520;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   display: inline-flex;
   align-items: center;
   gap: 10px;
   background: var(--ink);
   color: #faf8f4;
-  padding: 8px 10px 8px 16px;
+  padding: 8px 10px 8px 14px;
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-float);
   font-size: 13px;
@@ -564,6 +562,7 @@ button {
   width: 15px;
   height: 15px;
   color: #f38b75;
+  flex-shrink: 0;
 }
 
 .btn-ghost-sm {
@@ -573,6 +572,8 @@ button {
   border-radius: var(--radius-pill);
   padding: 3px 10px;
   font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .btn-ghost-sm:hover {
@@ -2004,9 +2005,12 @@ button {
   bottom: 10px;
   transform: translateX(-50%);
   z-index: 490;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
   padding: 4px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -2147,7 +2151,8 @@ dialog.journey-lightbox {
 }
 
 .jlb-viewport {
-  padding: 8px 0;
+  container-type: size;
+  padding: 4px 0;
 }
 
 .jlb-frame {
@@ -2155,8 +2160,8 @@ dialog.journey-lightbox {
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: min(94%, 1220px);
-  max-height: 100%;
+  max-width: min(94cqw, 1220px);
+  max-height: 100cqh;
   border-radius: 14px;
   overflow: hidden;
   background: #0d0c0c;
@@ -2165,8 +2170,8 @@ dialog.journey-lightbox {
 
 .jlb-frame img {
   display: block;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: min(94cqw, 1220px);
+  max-height: 100cqh;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -3141,7 +3146,7 @@ dialog.modal-dialog::backdrop {
 
 .grab-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 
@@ -4236,9 +4241,9 @@ dialog.lightbox-dialog {
   margin: 0;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   max-width: 100%;
-  max-height: 100%;
+  max-height: 100dvh;
   color: #faf8f4;
   overflow: hidden;
 }
@@ -4257,9 +4262,8 @@ dialog.lightbox-dialog::backdrop {
 .lightbox-stage {
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 10px;
   overflow: hidden;
   padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
@@ -4320,9 +4324,9 @@ dialog.lightbox-dialog::backdrop {
 }
 
 .lightbox-viewport {
-  flex: 1 1 0;
   min-height: 0;
   width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4332,6 +4336,7 @@ dialog.lightbox-dialog::backdrop {
 }
 
 .lb-media-host {
+  container-type: size;
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
@@ -4345,8 +4350,9 @@ dialog.lightbox-dialog::backdrop {
 
 .lb-media-host img,
 .lb-media-host video {
-  max-width: 100%;
-  max-height: 100%;
+  display: block;
+  max-width: 100cqw;
+  max-height: 100cqh;
   width: auto;
   height: auto;
   border-radius: 10px;
@@ -4400,14 +4406,16 @@ dialog.lightbox-dialog::backdrop {
   left: 50%;
   transform: translateX(-50%);
   z-index: 950;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 24px));
   background: var(--ink);
   color: #faf8f4;
   padding: 9px 16px;
   border-radius: var(--radius-pill);
   font-size: 13px;
   font-weight: 500;
+  line-height: 1.4;
   box-shadow: 0 12px 32px rgba(28, 25, 23, 0.34);
-  max-width: min(560px, calc(100vw - 32px));
   text-align: center;
 }
 
@@ -4417,11 +4425,11 @@ dialog.lightbox-dialog::backdrop {
 }
 
 .atlas-shell.playback-immersive .toast {
-  top: 12px;
+  top: max(10px, env(safe-area-inset-top));
   bottom: auto;
   left: 50%;
-  padding: 6px 14px;
-  font-size: 12px;
+  padding: 7px 16px;
+  font-size: 12.5px;
 }
 
 .toast[hidden] {
@@ -4473,12 +4481,6 @@ dialog.lightbox-dialog::backdrop {
 }
 
 @media (max-width: 720px) {
-  .label-full {
-    display: none;
-  }
-  .label-short {
-    display: inline;
-  }
   .top-hud {
     top: max(8px, env(safe-area-inset-top));
     left: max(8px, env(safe-area-inset-left));
@@ -4549,6 +4551,12 @@ dialog.lightbox-dialog::backdrop {
     right: auto;
     width: min(280px, calc(100vw - 24px));
   }
+  .mode-banner {
+    top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+    padding: 7px 10px 7px 12px;
+    gap: 8px;
+    font-size: 12px;
+  }
   .atlas-shell.drawer-open .leaflet-bottom.leaflet-right {
     right: 0;
   }
@@ -4615,26 +4623,32 @@ dialog.lightbox-dialog::backdrop {
     left: 8px;
     right: 8px;
     bottom: max(8px, env(safe-area-inset-bottom));
-    padding: 7px 10px;
+    padding: 8px 10px;
     gap: 0;
   }
   .atlas-shell.playback-immersive .journey-dock-top {
-    flex-wrap: nowrap;
-    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
   }
   .atlas-shell.playback-immersive .journey-dock-title {
     min-width: 0;
-    flex: 1;
+    flex: 1 1 calc(100% - 76px);
     overflow: hidden;
+    order: 1;
+  }
+  .atlas-shell.playback-immersive .journey-dock-end-actions {
+    order: 2;
+    margin-left: auto;
   }
   .atlas-shell.playback-immersive .journey-dock-title strong {
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .atlas-shell.playback-immersive .journey-step-counter {
-    font-size: 11px;
+    font-size: 11.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4644,11 +4658,16 @@ dialog.lightbox-dialog::backdrop {
     display: none;
   }
   .atlas-shell.playback-immersive .journey-transport {
-    gap: 2px;
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
     flex-shrink: 0;
   }
   .atlas-shell.playback-immersive .journey-toggle-btn {
-    padding: 5px 10px;
+    padding: 5px 12px;
     font-size: 12px;
   }
   .atlas-shell.playback-immersive .journey-dock .icon-btn {
@@ -4677,9 +4696,94 @@ dialog.lightbox-dialog::backdrop {
     width: 13px;
     height: 13px;
   }
-  .grab-grid,
   .telemetry-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Mobile Modal Dialogs (#grab-dialog, #batch-dialog, #assign-dialog) */
+  dialog.modal-dialog {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: 92dvh;
+  }
+  .dialog-inner {
+    padding: 14px;
+    gap: 12px;
+  }
+  .smart-rule-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .smart-apply-pill {
+    align-self: flex-end;
+  }
+  .local-path-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .drag-hint-pill {
+    display: none;
+  }
+  .local-path-row,
+  .batch-export-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .local-path-row .btn-secondary,
+  .batch-export-row .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .scan-exec-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .scan-exec-bar .segmented,
+  .scan-exec-bar .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .scan-exec-bar .segmented button {
+    flex: 1;
+  }
+  .batch-import-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .batch-import-controls .segmented {
+    width: 100%;
+  }
+  .batch-import-controls .segmented button {
+    flex: 1;
+  }
+  .batch-import-btns {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+  .batch-import-btns button {
+    width: 100%;
+    justify-content: center;
+  }
+  .slot-caption-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .slot-actions {
+    justify-content: flex-end;
+  }
+  .slot-time {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Mobile Full-Screen Lightboxes (#lightbox-dialog & #journey-lightbox) */
@@ -4707,12 +4811,12 @@ dialog.lightbox-dialog::backdrop {
   }
   .lb-counter {
     flex-shrink: 0;
-    font-size: 11.5px;
+    font-size: 11px;
     white-space: nowrap;
   }
   .jlb-top-controls {
     width: 100%;
-    justify-content: flex-end;
+    justify-content: space-between;
     flex-wrap: nowrap;
     gap: 6px;
     min-width: 0;
@@ -4772,18 +4876,18 @@ dialog.lightbox-dialog::backdrop {
   }
   .lb-media-host img,
   .lb-media-host video {
-    max-width: 100%;
-    max-height: 100%;
+    max-width: 100cqw;
+    max-height: 100cqh;
     border-radius: 8px;
   }
   .jlb-frame {
-    max-width: 100%;
-    max-height: 100%;
+    max-width: 100cqw;
+    max-height: 100cqh;
     border-radius: 10px;
   }
   .jlb-frame img {
-    max-width: 100%;
-    max-height: 100%;
+    max-width: 100cqw;
+    max-height: 100cqh;
   }
   .jlb-filmstrip {
     max-width: 100%;

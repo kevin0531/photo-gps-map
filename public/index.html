@@ -15,7 +15,7 @@
     href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
     crossorigin=""
   />
-  <link rel="stylesheet" href="./styles.css?v=20261209c" />
+  <link rel="stylesheet" href="./styles.css?v=20261209f" />
 </head>
 <body>
   <!-- Full-Bleed Interactive Map Canvas -->
@@ -63,7 +63,7 @@
             title="挑選一個國家一鍵自動播放足跡路線（全螢幕燈箱輪播）"
           >
             <i data-lucide="play"></i>
-            <span id="play-country-label">播放國家路線</span>
+            <span id="play-country-label">播放路線</span>
           </button>
           <div id="country-play-menu" class="country-play-menu" hidden>
             <div class="country-menu-title">挑選國家自動播放（全螢幕放大輪播）</div>
@@ -84,8 +84,7 @@
         </button>
         <button type="button" id="btn-open-grab" class="btn-primary">
           <i data-lucide="scan-search"></i>
-          <span class="label-full">快速抓取 GPS</span>
-          <span class="label-short">抓 GPS</span>
+          <span>抓 GPS</span>
         </button>
       </div>
     </header>
@@ -93,7 +92,7 @@
     <!-- Add Custom Spot Banner (Hidden unless active) -->
     <div id="add-spot-banner" class="mode-banner" hidden>
       <i data-lucide="crosshair"></i>
-      <span>點擊地圖上任意位置即可建立自訂景點，並自由設定可放照片與影片格數</span>
+      <span>點擊地圖任意位置即可建立自訂景點</span>
       <button type="button" id="btn-cancel-add-spot" class="btn-ghost-sm">取消</button>
     </div>
 
@@ -148,7 +147,7 @@
           title="依自訂張數隨機挑出每個景點有特色的照片與 1 張自拍，自動捨棄其餘冗餘檔案"
         >
           <i data-lucide="sparkles"></i>
-          <span id="smart-curate-rail-label">每景點隨機精選 5 張（特色 + 1 自拍）</span>
+          <span id="smart-curate-rail-label">隨機精選 5 張（含自拍）</span>
         </button>
       </div>
 
@@ -222,7 +221,7 @@
             hidden
           >
             <i data-lucide="shuffle"></i>
-            <span id="drawer-reroll-label">隨機換一批</span>
+            <span id="drawer-reroll-label">換一批</span>
           </button>
           <label
             id="drawer-keep-selfie-wrap"
@@ -231,8 +230,7 @@
             hidden
           >
             <input type="checkbox" id="chk-drawer-keep-selfie" checked />
-            <span class="label-full">保留 1 張自拍</span>
-            <span class="label-short">留自拍</span>
+            <span>留自拍</span>
           </label>
           <div id="drawer-relink-bar" class="drawer-relink-bar" hidden>
             <span id="drawer-relink-status" class="drawer-connected-note" hidden></span>
@@ -301,8 +299,7 @@
       <div class="drawer-footer">
         <label for="input-files-drawer" id="btn-drawer-add-media" class="btn-secondary batch-pick-label" role="button" tabindex="0">
           <i data-lucide="file-plus-2"></i>
-          <span class="label-full">補抓照片 / 影片</span>
-          <span class="label-short">補抓媒體</span>
+          <span>補抓媒體</span>
           <input
             type="file"
             id="input-files-drawer"
@@ -313,8 +310,7 @@
         </label>
         <button type="button" id="btn-drawer-play" class="btn-primary">
           <i data-lucide="play"></i>
-          <span class="label-full">檢視全部影像</span>
-          <span class="label-short">檢視影像</span>
+          <span>檢視影像</span>
         </button>
         <button
           type="button"
@@ -431,8 +427,7 @@
           title="顯示或隱藏足跡路線"
         >
           <i data-lucide="square" id="route-toggle-icon"></i>
-          <span class="label-full">足跡路線</span>
-          <span class="label-short">路線</span>
+          <span>路線</span>
         </button>
         <button type="button" id="btn-fit-all" class="style-btn" title="縮放至全部足跡">
           <i data-lucide="maximize-2"></i>
@@ -630,21 +625,13 @@
         </div>
       </div>
 
-      <!-- Method 2 & 3: Browser System Picker Direct Grab -->
+      <!-- Direct Media Picker Grab -->
       <div class="grab-grid">
-        <button type="button" id="btn-pick-dir-browser" class="grab-option">
-          <span class="grab-opt-icon"><i data-lucide="folder-open"></i></span>
-          <span class="grab-opt-body">
-            <strong>選取整個資料夾</strong>
-            <span>一次掃描整個資料夾與子資料夾內所有照片／影片（適合電腦端）</span>
-          </span>
-        </button>
-
         <button type="button" id="btn-pick-files-browser" class="grab-option">
           <span class="grab-opt-icon"><i data-lucide="images"></i></span>
           <span class="grab-opt-body">
-            <strong>選取照片／影片檔案</strong>
-            <span>手動挑選單張或多張照片／影片，手機相簿與電腦皆適用</span>
+            <strong>選取照片／影片</strong>
+            <span>挑選單張或多張照片／影片，直接讀取 GPS 座標</span>
           </span>
         </button>
       </div>
@@ -806,7 +793,7 @@
       <button type="button" id="btn-assign-pick-local" class="grab-option assign-primary-pick">
         <span class="grab-opt-icon"><i data-lucide="folder-plus"></i></span>
         <span class="grab-opt-body">
-          <strong>從電腦即時選取照片或影片（不上傳）</strong>
+          <strong>選取照片／影片（不上傳）</strong>
           <span>直接放入此景點格位，同時自動讀取拍攝時間與影片長度</span>
         </span>
       </button>
@@ -849,7 +836,7 @@
               value="2"
               aria-label="每張照片播放秒數"
             />
-            <span class="jlb-dwell-unit"><span class="label-full">秒/張</span><span class="label-short">秒</span></span>
+            <span class="jlb-dwell-unit">秒</span>
             <button type="button" id="btn-jlb-dwell-inc" class="jlb-dwell-step" aria-label="增加停留秒數">＋</button>
           </div>
           <button type="button" id="btn-jlb-toggle" class="jlb-ctrl-btn" title="暫停或繼續（快捷鍵：空白鍵）">
@@ -909,12 +896,12 @@
               value="2"
               aria-label="每張照片播放秒數"
             />
-            <span class="jlb-dwell-unit"><span class="label-full">秒/張</span><span class="label-short">秒</span></span>
+            <span class="jlb-dwell-unit">秒</span>
             <button type="button" id="btn-lb-dwell-inc" class="jlb-dwell-step" aria-label="增加停留秒數">＋</button>
           </div>
           <button type="button" id="btn-lb-autoplay" class="jlb-ctrl-btn" title="以自訂秒數自動輪播此景點照片">
             <i data-lucide="play"></i>
-            <span>自動輪播</span>
+            <span>輪播</span>
           </button>
           <button type="button" class="lb-icon-btn" data-close-dialog="lightbox-dialog" aria-label="關閉全螢幕預覽">
             <i data-lucide="x"></i>
@@ -946,6 +933,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" crossorigin=""></script>
-  <script type="module" src="./app.js?v=20261209c"></script>
+  <script type="module" src="./app.js?v=20261209f"></script>
 </body>
 </html>

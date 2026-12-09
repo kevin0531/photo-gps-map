@@ -626,27 +626,13 @@ function renderRegionBar() {
   // Update 1-click country autoplay button label & dropdown menu (ONLY countries with real photos)
   const playBtn = $('btn-play-country-route');
   const playLabel = $('play-country-label');
-  const compactMobile = window.innerWidth <= 720;
   if (state.playback.active) {
     playBtn.classList.add('is-playing');
-    if (compactMobile) {
-      playLabel.textContent = state.playback.country;
-    } else if (state.playback.completed) {
-      playLabel.textContent = `已完成：${state.playback.country}`;
-    } else if (state.playback.paused) {
-      playLabel.textContent = `已暫停：${state.playback.country}`;
-    } else {
-      playLabel.textContent = `播放中：${state.playback.country}`;
-    }
+    playLabel.textContent = state.playback.country;
   } else {
     playBtn.classList.remove('is-playing');
-    if (compactMobile) {
-      playLabel.textContent =
-        state.activeRegion !== 'ALL' ? `播放${state.activeRegion}` : '播放路線';
-    } else {
-      playLabel.textContent =
-        state.activeRegion !== 'ALL' ? `播放${state.activeRegion}路線` : '播放國家路線';
-    }
+    playLabel.textContent =
+      state.activeRegion !== 'ALL' ? `播放${state.activeRegion}` : '播放路線';
   }
 
   const optHost = $('country-play-options');
@@ -1723,16 +1709,8 @@ function updateSmartCurateButtons() {
     railBtn.setAttribute('aria-pressed', String(state.smartTwoPhotoActive));
   }
   if (railLabel) {
-    const compactMobile = window.innerWidth <= 720;
-    if (compactMobile) {
-      railLabel.textContent =
-        !keepSelfie || n <= 1 ? `隨機精選 ${n} 張` : `隨機精選 ${n} 張（含自拍）`;
-    } else {
-      railLabel.textContent =
-        !keepSelfie || n <= 1
-          ? `每景點隨機精選 ${n} 張（純特色）`
-          : `每景點隨機精選 ${n} 張（特色 + 1 自拍）`;
-    }
+    railLabel.textContent =
+      !keepSelfie || n <= 1 ? `隨機精選 ${n} 張` : `隨機精選 ${n} 張（含自拍）`;
   }
   const heading = $('smart-rule-heading');
   if (heading) heading.textContent = getSmartSummaryPhrase(n, keepSelfie);
@@ -1810,12 +1788,7 @@ function renderSpotDrawer() {
   if (rerollSpotBtn) {
     rerollSpotBtn.hidden = swapCandidatesCount === 0;
     const lbl = $('drawer-reroll-label');
-    if (lbl) {
-      lbl.textContent =
-        window.innerWidth <= 720
-          ? `換一批 (${swapCandidatesCount})`
-          : `隨機換一批 (${swapCandidatesCount})`;
-    }
+    if (lbl) lbl.textContent = `換一批 (${swapCandidatesCount})`;
   }
   const drawerSelfieWrap = $('drawer-keep-selfie-wrap');
   if (drawerSelfieWrap) {
@@ -1840,10 +1813,7 @@ function renderSpotDrawer() {
       relinkOrigBtn.hidden = true;
       if (relinkStatusEl) {
         relinkStatusEl.hidden = false;
-        relinkStatusEl.textContent =
-          window.innerWidth <= 720
-            ? `已連原路徑・共 ${activePhotos.length} 張已全展示`
-            : `已連原路徑・此景點 ${activePhotos.length} 張照片已全數展示（無更多同地點照片）`;
+        relinkStatusEl.textContent = `已連原路徑・共 ${activePhotos.length} 張已全展示`;
         relinkStatusEl.title = primaryDir ? `目前連結路徑：${primaryDir}` : '此景點照片已全數展示';
       }
       if (relinkPickBtn) relinkPickBtn.hidden = false;
@@ -4791,11 +4761,10 @@ function updateCinemaAutoplayButton() {
   const dwellWrap = $('lb-dwell-control');
   if (dwellWrap) dwellWrap.hidden = !hasMulti;
   btn.classList.toggle('is-playing', state.lightbox.autoplay);
-  const compactMobile = window.innerWidth <= 720;
   if (state.lightbox.autoplay) {
-    btn.innerHTML = `<i data-lucide="pause"></i><span>${compactMobile ? '暫停' : '暫停輪播'}</span>`;
+    btn.innerHTML = `<i data-lucide="pause"></i><span>暫停</span>`;
   } else {
-    btn.innerHTML = `<i data-lucide="play"></i><span>${compactMobile ? '輪播' : '自動輪播'}</span>`;
+    btn.innerHTML = `<i data-lucide="play"></i><span>輪播</span>`;
   }
   refreshIcons();
 }
@@ -5168,7 +5137,7 @@ function bindEvents() {
     if (!chip) return;
     if (chip.dataset.volAccessible === '0') {
       showToast('此外接硬碟需系統存取權限，將開啟系統選檔視窗零上傳直讀');
-      $('btn-pick-dir-browser').click();
+      $('btn-pick-files-browser')?.click();
       return;
     }
     loadFolderBrowser(chip.dataset.enterVolume);
@@ -5763,7 +5732,7 @@ function bindEvents() {
     const btn = $('btn-toggle-routes');
     btn.classList.toggle('active', state.showRoutes);
     btn.setAttribute('aria-pressed', String(state.showRoutes));
-    btn.innerHTML = `<i data-lucide="${state.showRoutes ? 'check-square' : 'square'}"></i><span class="label-full">足跡路線</span><span class="label-short">路線</span>`;
+    btn.innerHTML = `<i data-lucide="${state.showRoutes ? 'check-square' : 'square'}"></i><span>路線</span>`;
     renderMapMarkersAndRoutes();
     refreshIcons();
   });
@@ -5773,7 +5742,7 @@ function bindEvents() {
   });
 
   // Grab Dialog actions — folder picker also resolves exact local disk path when available
-  $('btn-pick-dir-browser').addEventListener('click', async () => {
+  $('btn-pick-dir-browser')?.addEventListener('click', async () => {
     if (typeof window.showDirectoryPicker === 'function') {
       try {
         const handle = await window.showDirectoryPicker({ mode: 'read' });
