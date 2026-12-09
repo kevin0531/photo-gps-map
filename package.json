@@ -1,0 +1,23 @@
+{
+  "name": "photo-gps-map",
+  "version": "1.0.0",
+  "description": "Zero-upload local web app that reads photo/video GPS headers and plots travel footprints on an interactive full-bleed world map.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "gps",
+    "exif",
+    "photo-map",
+    "travel-map",
+    "leaflet",
+    "zero-upload",
+    "local-first"
+  ],
+  "license": "MIT"
+}

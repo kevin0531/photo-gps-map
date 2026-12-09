@@ -1,0 +1,42 @@
+# Runtime cache, saved state, and exported personal footprint batches
+.footprint-cache/
+.footprint-state.json
+footprint-batches/
+
+# Personal photos and videos (never commit personal media or GPS EXIF data)
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.heic
+*.HEIC
+*.heif
+*.HEIF
+*.png
+*.PNG
+*.webp
+*.WEBP
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.m4v
+*.M4V
+*.webm
+*.WEBM
+
+# Local backups and internal release notes
+public_bak*/
+GITHUB_RELEASE_TODO.md
+
+# OS, editor, environment, and secrets
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.pem
+*.key
+*.p12
+node_modules/
+npm-debug.log*
+pnpm-debug.log*

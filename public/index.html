@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>足跡地圖 — 照片與影片全地圖 GPS 足跡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Full-Bleed Interactive Map Canvas -->
+  <main class="atlas-shell" id="atlas-shell">
+    <div id="map" class="atlas-map" aria-label="全球照片與影片足跡地圖"></div>
+
+    <!-- Top Floating HUD -->
+    <header class="top-hud">
+      <div class="hud-cluster hud-brand-bar">
+        <button
+          type="button"
+          id="btn-toggle-rail"
+          class="icon-btn"
+          title="展開或收合足跡清單"
+          aria-label="展開或收合足跡清單"
+          aria-expanded="true"
+        >
+          <i data-lucide="panel-left"></i>
+        </button>
+        <div class="brand-lockup">
+          <h1 class="brand-title">足跡地圖</h1>
+          <button
+            type="button"
+            id="btn-telemetry"
+            class="telemetry-pill"
+            title="檢視零上傳 GPS 抓取紀錄"
+          >
+            <i data-lucide="zap"></i>
+            <span id="telemetry-summary">掃描中...</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Region / Country Quick Jump + 1-Click Autoplay Trigger -->
+      <div class="hud-cluster center-journey-bar">
+        <nav class="region-bar" id="region-bar" aria-label="國家與區域快速跳轉">
+          <!-- Populated dynamically -->
+        </nav>
+        <div class="hud-v-divider" aria-hidden="true"></div>
+        <div class="country-play-wrap">
+          <button
+            type="button"
+            id="btn-play-country-route"
+            class="btn-play-route"
+            title="挑選一個國家一鍵自動播放足跡路線（全螢幕燈箱輪播）"
+          >
+            <i data-lucide="play"></i>
+            <span id="play-country-label">播放國家路線</span>
+          </button>
+          <div id="country-play-menu" class="country-play-menu" hidden>
+            <div class="country-menu-title">挑選國家自動播放（全螢幕放大輪播）</div>
+            <div id="country-play-options" class="country-play-options"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Zero-Upload Grab, Batch JSON & Custom Spot Actions -->
+      <div class="hud-cluster hud-actions">
+        <button type="button" id="btn-open-batch" class="btn-secondary" title="分批匯出輕量足跡 JSON，或一次匯入多個 JSON 累加合併全地圖">
+          <i data-lucide="layers"></i>
+          <span>批次 JSON</span>
+        </button>
+        <button type="button" id="btn-add-spot-mode" class="btn-secondary" title="在地圖點擊任意位置建立自訂景點">
+          <i data-lucide="map-pin-plus"></i>
+          <span>新增景點</span>
+        </button>
+        <button type="button" id="btn-open-grab" class="btn-primary">
+          <i data-lucide="scan-search"></i>
+          <span>快速抓取 GPS</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Add Custom Spot Banner (Hidden unless active) -->
+    <div id="add-spot-banner" class="mode-banner" hidden>
+      <i data-lucide="crosshair"></i>
+      <span>點擊地圖上任意位置即可建立自訂景點，並自由設定可放照片與影片格數</span>
+      <button type="button" id="btn-cancel-add-spot" class="btn-ghost-sm">取消</button>
+    </div>
+
+    <!-- Left Collapsible Spot Directory Rail -->
+    <aside id="spot-rail" class="floating-panel spot-rail" aria-label="景點足跡清單">
+      <div class="rail-header">
+        <div class="rail-filter-row" role="tablist" aria-label="篩選景點">
+          <button type="button" class="chip active" data-filter="all" role="tab" aria-selected="true">全部</button>
+          <button type="button" class="chip" data-filter="video" role="tab" aria-selected="false">含影片</button>
+          <button type="button" class="chip" data-filter="open-slots" role="tab" aria-selected="false">尚有空位</button>
+        </div>
+        <div class="rail-search-wrap">
+          <i data-lucide="search" class="rail-search-icon"></i>
+          <input
+            type="search"
+            id="spot-search-input"
+            class="rail-search-input"
+            placeholder="搜尋景點或國家..."
+            aria-label="搜尋景點或國家"
+            autocomplete="off"
+          />
+          <button type="button" id="btn-clear-spot-search" class="rail-search-clear" aria-label="清除搜尋" hidden>
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="cluster-control">
+          <span class="cluster-label">景點合併</span>
+          <div class="segmented" id="cluster-segmented">
+            <button type="button" data-radius="0.5">0.5 km</button>
+            <button type="button" data-radius="15" class="active">15 km</button>
+            <button type="button" data-radius="60">60 km</button>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btn-smart-curate-rail"
+          class="smart-curate-btn"
+          aria-pressed="false"
+          title="依自訂張數隨機挑出每個景點有特色的照片與 1 張自拍，自動捨棄其餘冗餘檔案"
+        >
+          <i data-lucide="sparkles"></i>
+          <span id="smart-curate-rail-label">每景點隨機精選 5 張（特色 + 1 自拍）</span>
+        </button>
+      </div>
+
+      <div id="spot-list" class="spot-list">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+
+    <!-- Right Floating Spot Customization Drawer -->
+    <aside id="spot-drawer" class="floating-panel spot-drawer" aria-label="景點格數與媒體自訂" hidden>
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="spot-name-edit-wrap">
+            <input
+              type="text"
+              id="drawer-spot-name"
+              class="spot-name-input"
+              aria-label="景點名稱"
+              placeholder="輸入景點名稱"
+            />
+            <i data-lucide="pencil" class="edit-cue-icon"></i>
+          </div>
+          <div class="drawer-meta-row">
+            <label id="drawer-region-wrap" class="region-select-wrap" title="點擊即可變更此景點歸入的國家">
+              <i data-lucide="globe"></i>
+              <select id="drawer-region-select" class="region-select" aria-label="設定景點歸入國家"></select>
+            </label>
+            <span id="drawer-coord" class="coord-mono">—</span>
+          </div>
+          <div id="drawer-region-custom-row" class="region-custom-row" hidden>
+            <input
+              type="text"
+              id="drawer-region-custom-input"
+              class="region-custom-input"
+              placeholder="輸入國家或地區名稱（如：義大利、梵蒂岡）"
+              aria-label="自訂國家名稱"
+            />
+            <button type="button" id="btn-apply-custom-region" class="mini-pill-btn smart-apply-pill">套用</button>
+            <button type="button" id="btn-cancel-custom-region" class="mini-pill-btn">取消</button>
+          </div>
+          <div id="drawer-date-range" class="drawer-date-range"></div>
+        </div>
+        <button type="button" id="btn-close-drawer" class="icon-btn" aria-label="關閉景點面板">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Simplified Per-Spot Custom Slot Count + Reroll Spot Photos -->
+      <section class="slot-quota-bar" aria-label="自訂景點可放照片與影片數量">
+        <div class="quota-top">
+          <div>
+            <span class="quota-label">展示格數</span>
+            <div id="drawer-quota-status" class="quota-status">已放 2 / 3 格（1 照片・1 影片）</div>
+          </div>
+          <div class="stepper" role="group" aria-label="調整格數">
+            <button type="button" id="btn-slot-dec" class="stepper-btn" aria-label="減少 1 格">
+              <i data-lucide="minus"></i>
+            </button>
+            <span id="drawer-slot-value" class="stepper-val">3</span>
+            <button type="button" id="btn-slot-inc" class="stepper-btn" aria-label="增加 1 格">
+              <i data-lucide="plus"></i>
+            </button>
+          </div>
+        </div>
+        <div id="drawer-reroll-row" class="quota-reroll-row" hidden>
+          <button
+            type="button"
+            id="btn-drawer-reroll-spot"
+            class="mini-pill-btn drawer-reroll-pill"
+            title="從此景點其他未展示的照片中隨機換一批有特色的照片"
+            hidden
+          >
+            <i data-lucide="shuffle"></i>
+            <span id="drawer-reroll-label">隨機換一批</span>
+          </button>
+          <label
+            id="drawer-keep-selfie-wrap"
+            class="inline-check drawer-selfie-check"
+            title="隨機換一批或單張換圖時，是否為本景點保留 1 張自拍"
+            hidden
+          >
+            <input type="checkbox" id="chk-drawer-keep-selfie" checked />
+            <span>保留 1 張自拍</span>
+          </label>
+          <div id="drawer-relink-bar" class="drawer-relink-bar" hidden>
+            <span id="drawer-relink-status" class="drawer-connected-note" hidden></span>
+            <button
+              type="button"
+              id="btn-drawer-relink-orig"
+              class="mini-pill-btn drawer-relink-pill"
+              title="連接原本存放這批照片的資料夾，即可立即啟用「換一張」與「隨機換一批」"
+            >
+              <i data-lucide="folder-sync"></i>
+              <span id="drawer-relink-label">連接原資料夾（啟用換一張）</span>
+            </button>
+            <button
+              type="button"
+              id="btn-drawer-relink-pick"
+              class="mini-pill-btn drawer-relink-pick-btn"
+              title="從系統檔案視窗另選原本的照片資料夾"
+              hidden
+            >
+              <i data-lucide="folder-open"></i>
+              <span id="drawer-relink-pick-label">選資料夾</span>
+            </button>
+          </div>
+          <div id="drawer-relink-manual-row" class="drawer-relink-manual-row" hidden>
+            <input
+              type="text"
+              id="drawer-relink-path-input"
+              class="region-custom-input"
+              placeholder="輸入原照片資料夾路徑（例：/Volumes/SSD/旅行 或 D:\Photos\Trip）"
+              spellcheck="false"
+            />
+            <button type="button" id="btn-drawer-relink-manual-apply" class="mini-pill-btn smart-apply-pill">連接</button>
+            <button type="button" id="btn-drawer-relink-manual-cancel" class="mini-pill-btn">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scrollable Spot Media Slots & Overflow Pool -->
+      <div class="drawer-body">
+        <div id="drawer-slot-grid" class="slot-grid">
+          <!-- Populated dynamically with exactly spot.slotLimit cells -->
+        </div>
+
+        <!-- Overflow pool when media count > slotLimit -->
+        <section id="drawer-overflow-section" class="overflow-section" hidden>
+          <div class="section-divider-header">
+            <span id="drawer-overflow-title">未排入展示格的來源 (0)</span>
+            <span class="subtle-hint">點擊換入最後一格</span>
+          </div>
+          <div id="drawer-overflow-list" class="overflow-list"></div>
+        </section>
+
+        <!-- Travel Note -->
+        <section class="spot-note-section">
+          <label for="drawer-spot-note" class="note-label">景點隨記</label>
+          <textarea
+            id="drawer-spot-note"
+            class="spot-note-input"
+            rows="2"
+            placeholder="寫下這站的光線、路線或影片記憶..."
+          ></textarea>
+        </section>
+      </div>
+
+      <!-- Drawer Footer Actions -->
+      <div class="drawer-footer">
+        <label for="input-files-drawer" id="btn-drawer-add-media" class="btn-secondary batch-pick-label" role="button" tabindex="0">
+          <i data-lucide="file-plus-2"></i>
+          <span>補抓照片 / 影片</span>
+          <input
+            type="file"
+            id="input-files-drawer"
+            class="sr-file-input"
+            multiple
+            accept="image/*,video/*,.heic,.heif,.mov,.mp4,.m4v,.jpg,.jpeg"
+          />
+        </label>
+        <button type="button" id="btn-drawer-play" class="btn-primary">
+          <i data-lucide="play"></i>
+          <span>檢視全部影像</span>
+        </button>
+        <button
+          type="button"
+          id="btn-drawer-delete-spot"
+          class="icon-btn danger-btn"
+          title="排除並移除整個景點（硬碟原檔不受影響）"
+          aria-label="排除並移除整個景點"
+          hidden
+        >
+          <i data-lucide="trash-2"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Compact Bottom Floating Country Footprint Route Dock (Map stays wide open while traveling!) -->
+    <aside id="journey-player" class="floating-panel journey-dock" aria-label="國家足跡路線自動播放" hidden>
+      <div class="journey-dock-top">
+        <div class="journey-dock-title">
+          <strong id="journey-country-title">義大利足跡路線</strong>
+          <span id="journey-step-counter" class="journey-step-counter">第 1 / 5 站・移動至景點</span>
+        </div>
+
+        <div class="journey-transport">
+          <button type="button" id="btn-journey-prev" class="icon-btn" title="上一站" aria-label="上一站">
+            <i data-lucide="skip-back"></i>
+          </button>
+          <button type="button" id="btn-journey-toggle" class="btn-primary journey-toggle-btn">
+            <i data-lucide="pause"></i>
+            <span>暫停</span>
+          </button>
+          <button type="button" id="btn-journey-next" class="icon-btn" title="下一站" aria-label="下一站">
+            <i data-lucide="skip-forward"></i>
+          </button>
+          <button type="button" id="btn-journey-replay" class="icon-btn" title="從頭重播" aria-label="從頭重播">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+
+        <div class="dock-dwell-control" id="dock-dwell-control" title="自訂燈箱每張照片播放秒數（0.3 – 15 秒）">
+          <button type="button" id="btn-dock-dwell-dec" class="dock-dwell-step" aria-label="減少停留秒數">−</button>
+          <input
+            type="number"
+            id="input-dock-dwell-sec"
+            class="dock-dwell-input"
+            min="0.3"
+            max="15"
+            step="0.5"
+            value="2"
+            aria-label="每張照片播放秒數"
+          />
+          <span class="dock-dwell-unit">秒/張</span>
+          <button type="button" id="btn-dock-dwell-inc" class="dock-dwell-step" aria-label="增加停留秒數">＋</button>
+        </div>
+
+        <div class="journey-dock-end-actions">
+          <button type="button" id="btn-journey-tuck" class="icon-btn" title="收下播放控制列" aria-label="收下播放控制列">
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <button type="button" id="btn-close-journey" class="icon-btn" aria-label="結束自動播放">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="journey-dock-bottom">
+        <div id="journey-stops-strip" class="journey-stops-strip" aria-label="路線景點進度"></div>
+        <div class="journey-country-inline">
+          <span class="journey-switch-label">切換國家</span>
+          <div id="journey-country-pills" class="journey-country-pills"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Minimal Peek Pill when Playback Controls are Tucked Down -->
+    <button
+      type="button"
+      id="btn-journey-dock-peek"
+      class="journey-dock-peek"
+      title="展開播放控制列（或按空白鍵暫停、Esc 結束）"
+      aria-label="展開播放控制列"
+      hidden
+    >
+      <i data-lucide="chevron-up"></i>
+      <span>播放控制</span>
+    </button>
+
+    <!-- Bottom-Left Floating Map Controls -->
+    <div class="bottom-map-controls">
+      <div class="hud-cluster map-style-bar" role="group" aria-label="地圖樣式">
+        <button type="button" class="style-btn active" data-basemap="topo">
+          <i data-lucide="map"></i>
+          <span>輿圖</span>
+        </button>
+        <button type="button" class="style-btn" data-basemap="osm">
+          <i data-lucide="signpost"></i>
+          <span>街道</span>
+        </button>
+        <button type="button" class="style-btn" data-basemap="satellite">
+          <i data-lucide="globe"></i>
+          <span>衛星</span>
+        </button>
+        <button type="button" class="style-btn" data-basemap="dark">
+          <i data-lucide="moon"></i>
+          <span>夜航</span>
+        </button>
+      </div>
+
+      <div class="hud-cluster map-view-bar" role="group" aria-label="足跡顯示選項">
+        <button type="button" id="btn-toggle-pin-style" class="style-btn" title="切換精簡標記與拼貼足跡">
+          <i data-lucide="map-pin"></i>
+          <span id="pin-style-label">精簡標記</span>
+        </button>
+        <button
+          type="button"
+          id="btn-toggle-routes"
+          class="style-btn route-toggle-btn"
+          aria-pressed="false"
+          title="顯示或隱藏足跡路線"
+        >
+          <i data-lucide="square" id="route-toggle-icon"></i>
+          <span>足跡路線</span>
+        </button>
+        <button type="button" id="btn-fit-all" class="style-btn" title="縮放至全部足跡">
+          <i data-lucide="maximize-2"></i>
+          <span>全覽</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Full-Viewport Drag & Drop Veil -->
+    <div id="drop-veil" class="drop-veil" hidden>
+      <div class="drop-veil-card">
+        <i data-lucide="compass" class="drop-veil-icon"></i>
+        <h2>放開即可直接讀取放進全地圖</h2>
+        <p>支援拖放照片（JPG / HEIC）、影片（MOV / MP4）、足跡批次 JSON 或資料夾（自動累加、0 B 上傳）</p>
+      </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <!-- Native Dialog: Zero-Upload Quick GPS Grabber -->
+  <dialog id="grab-dialog" class="modal-dialog grab-dialog" closedby="any">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h2 class="dialog-title">快速抓取來源 GPS（零上傳）</h2>
+          <p class="dialog-desc">不搬移、不上傳照片與影片原檔，僅讀取檔案標頭中的 GPS 座標與拍攝時間並立即標註到全地圖。</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog="grab-dialog" aria-label="關閉視窗">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Real Scan Telemetry Strip -->
+      <div class="telemetry-strip" id="grab-telemetry-strip">
+        <div class="tele-cell">
+          <span class="tele-label">已掃描來源</span>
+          <strong class="tele-val" id="tele-total">0</strong>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-label">成功抓到 GPS</span>
+          <strong class="tele-val" id="tele-gps">0</strong>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-label">僅讀標頭大小</span>
+          <strong class="tele-val" id="tele-read">0 KB</strong>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-label">上傳流量</span>
+          <strong class="tele-val accent-val">0 B</strong>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-label">掃描耗時</span>
+          <strong class="tele-val" id="tele-ms">0 ms</strong>
+        </div>
+      </div>
+
+      <!-- Customizable Smart Representative Photo Picker (Default 5: 4 Random Distinctive + 1 Selfie) -->
+      <div class="smart-rule-box">
+        <div class="smart-rule-top">
+          <label class="smart-rule-toggle">
+            <input type="checkbox" id="chk-smart-two-photos" checked />
+            <span class="smart-rule-copy">
+              <strong id="smart-rule-heading">每景點自訂保留 5 張（隨機 4 張特色照片 ＋ 1 張自拍）</strong>
+              <span>自動依時間分散隨機抓出該景點有特色的照片與 1 張自拍，直接略過其餘冗餘原檔、不塞縮圖</span>
+            </span>
+          </label>
+          <button type="button" id="btn-apply-smart-now" class="mini-pill-btn smart-apply-pill" title="立即依設定張數重新隨機精選所有景點">
+            <i data-lucide="sparkles"></i>
+            <span>立即精選</span>
+          </button>
+        </div>
+
+        <div class="smart-count-bar">
+          <div class="smart-count-left">
+            <span class="smart-count-label">每景點保留張數</span>
+            <label class="inline-check smart-selfie-check">
+              <input type="checkbox" id="chk-smart-keep-selfie" checked />
+              <span>保留 1 張自拍</span>
+            </label>
+          </div>
+          <div class="smart-count-controls">
+            <div class="stepper smart-stepper" role="group" aria-label="自訂每景點保留張數">
+              <button type="button" id="btn-smart-count-dec" class="stepper-btn" aria-label="減少 1 張">
+                <i data-lucide="minus"></i>
+              </button>
+              <span id="smart-count-val" class="stepper-val">5</span>
+              <button type="button" id="btn-smart-count-inc" class="stepper-btn" aria-label="增加 1 張">
+                <i data-lucide="plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Scan Progress Bar (visible during both local-disk SSE and browser Finder scans) -->
+      <div id="grab-progress-box" class="grab-progress-box" hidden>
+        <div class="grab-progress-head">
+          <span class="grab-progress-left">
+            <i data-lucide="loader-2" class="spin-icon"></i>
+            <span id="grab-progress-text">正在探索資料夾...</span>
+          </span>
+          <span id="grab-progress-pct" class="coord-mono">0%</span>
+        </div>
+        <div class="grab-progress-track">
+          <div id="grab-progress-fill" class="grab-progress-fill"></div>
+        </div>
+        <div id="grab-progress-sub" class="grab-progress-sub">0 B 上傳・僅讀取標頭位元組</div>
+      </div>
+
+      <!-- Method 1 (Recommended): Local Disk / External Drive & Subfolder Picker -->
+      <div class="local-path-box local-path-primary" id="local-path-dropzone">
+        <div class="drop-path-banner" id="drop-path-banner" hidden>
+          <i data-lucide="folder-input"></i>
+          <span>放開即可切換為此資料夾路徑</span>
+        </div>
+
+        <div class="volumes-strip" id="volumes-strip">
+          <span class="volumes-label">
+            <i data-lucide="hard-drive"></i>
+            <span>推薦：直讀外接行動硬碟與本機磁碟（原生完整顯示 HEIC 縮圖與 MOV 影片）</span>
+          </span>
+          <div id="volumes-list" class="volumes-list">
+            <span class="volumes-hint">正在偵測 /Volumes...</span>
+          </div>
+        </div>
+
+        <div class="local-path-header-row">
+          <label for="local-dir-input" class="local-path-label">
+            <i data-lucide="folder-tree"></i>
+            <span>指定來源資料夾與子資料夾</span>
+            <span class="drag-hint-pill">可拖曳資料夾換路徑</span>
+          </label>
+          <div class="folder-nav-mini">
+            <button type="button" id="btn-folder-up" class="mini-pill-btn" title="回到上一層資料夾">
+              <i data-lucide="arrow-up"></i>
+              <span>上一層</span>
+            </button>
+            <button type="button" id="btn-folder-home" class="mini-pill-btn" title="回到專案根目錄">
+              <i data-lucide="home"></i>
+              <span>根目錄</span>
+            </button>
+            <button type="button" id="btn-folder-refresh" class="mini-pill-btn" title="重新讀取子資料夾清單">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="local-path-row">
+          <input
+            type="text"
+            id="local-dir-input"
+            class="local-path-input"
+            placeholder="輸入本機或外接磁碟路徑（例：/Volumes/Photos 或 D:\Photos）"
+            spellcheck="false"
+          />
+          <button type="button" id="btn-browse-dir" class="btn-secondary" title="列出此路徑內的子資料夾">
+            <i data-lucide="folder-search"></i>
+            <span>列出子資料夾</span>
+          </button>
+        </div>
+
+        <!-- Discovered Subfolders Multi-Select Browser -->
+        <div class="subfolder-panel" id="subfolder-panel">
+          <div class="subfolder-panel-head">
+            <span id="subfolder-summary">正在讀取子資料夾...</span>
+            <label class="inline-check">
+              <input type="checkbox" id="chk-scan-recursive" checked />
+              <span>包含巢狀子資料夾</span>
+            </label>
+          </div>
+          <div id="subfolder-list" class="subfolder-list"></div>
+          <div class="subdir-manual-row">
+            <input
+              type="text"
+              id="local-subdir-input"
+              class="local-path-input"
+              placeholder="或輸入指定子資料夾相對路徑（多個請用逗號分隔，例：japan, italy）"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+
+        <!-- Scan Mode & Execute Bar -->
+        <div class="scan-exec-bar">
+          <div class="segmented" id="scan-mode-segmented" title="掃描新來源時取代或累加現有地圖足跡">
+            <button type="button" data-mode="replace" class="active">取代目前足跡</button>
+            <button type="button" data-mode="merge">累加至地圖</button>
+          </div>
+          <button type="button" id="btn-scan-local-dir" class="btn-primary">
+            <i data-lucide="radar"></i>
+            <span id="btn-scan-local-label">掃描目前資料夾</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Method 2 & 3: Browser System Picker Direct Grab (also supports drag-to-switch folder path) -->
+      <div class="grab-grid">
+        <button type="button" id="btn-pick-dir-browser" class="grab-option">
+          <span class="grab-opt-icon"><i data-lucide="folder-open"></i></span>
+          <span class="grab-opt-body">
+            <strong>由系統視窗選取或拖曳資料夾（零上傳）</strong>
+            <span>點擊挑選或直接拖曳資料夾至此即可換路徑並讀取 GPS</span>
+          </span>
+        </button>
+
+        <button type="button" id="btn-pick-files-browser" class="grab-option">
+          <span class="grab-opt-icon"><i data-lucide="images"></i></span>
+          <span class="grab-opt-body">
+            <strong>選取多個照片 / 影片或直接拖放</strong>
+            <span>支援拖曳資料夾換路徑、拖放照片／影片或批次 JSON 檔</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="local-path-actions">
+        <button type="button" id="btn-rescan-workspace" class="text-action-btn">
+          <i data-lucide="rotate-ccw"></i>
+          <span>還原掃描預設專案目錄</span>
+        </button>
+        <button type="button" id="btn-reset-layout" class="text-action-btn danger-text">
+          <i data-lucide="eraser"></i>
+          <span>重設自訂格數與名稱</span>
+        </button>
+      </div>
+
+      <!-- Dialog-scoped file inputs (never blocked by Top-Layer dialog inertness!) -->
+      <input
+        type="file"
+        id="input-files-global"
+        class="sr-file-input"
+        multiple
+        accept="image/*,video/*,.heic,.heif,.mov,.mp4,.m4v,.jpg,.jpeg"
+      />
+      <input
+        type="file"
+        id="input-folder-fallback"
+        class="sr-file-input"
+        webkitdirectory
+        multiple
+      />
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Batch JSON Export & Multi-JSON Cumulative Full-Map Merge -->
+  <dialog id="batch-dialog" class="modal-dialog batch-dialog" closedby="any">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h2 class="dialog-title">海量照片分批 JSON 匯出與累加全地圖</h2>
+          <p class="dialog-desc">將行動硬碟分批精選並匯出輕量 JSON（同時內嵌縮圖與全螢幕燈箱高清圖），最後一次多選匯入自動去重累加為全球足跡。</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog="batch-dialog" aria-label="關閉視窗">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Export Current Batch Section -->
+      <section class="batch-card">
+        <div class="batch-card-head">
+          <i data-lucide="download"></i>
+          <strong>步驟 1：匯出目前畫面為本批足跡 JSON</strong>
+        </div>
+        <div class="batch-export-row">
+          <input
+            type="text"
+            id="batch-name-input"
+            class="local-path-input"
+            placeholder="批次名稱（例：2025_日本關東）"
+          />
+          <button type="button" id="btn-export-batch-json" class="btn-primary">
+            <i data-lucide="file-down"></i>
+            <span>匯出本批 JSON</span>
+          </button>
+        </div>
+        <div class="batch-options-row">
+          <label class="inline-check">
+            <input type="checkbox" id="chk-batch-embed-thumbs" checked />
+            <span>內嵌離線縮圖與全螢幕燈箱大圖（360 px ＋ 1280 px，拔除硬碟也能清晰全螢幕播放）</span>
+          </label>
+          <label class="inline-check">
+            <input type="checkbox" id="chk-batch-featured-only" checked />
+            <span>僅對代表格內嵌離線圖（仍保留所有候選原檔路徑，匯入後連回原路徑即可「換一張」）</span>
+          </label>
+        </div>
+        <div id="batch-export-status" class="batch-status-note" hidden></div>
+      </section>
+
+      <!-- Import & Accumulate Multiple Batch JSONs Section -->
+      <section class="batch-card batch-drop-card" id="batch-import-card">
+        <div class="batch-card-head-row">
+          <div class="batch-card-head">
+            <i data-lucide="layers"></i>
+            <strong>步驟 2：多選勾選本機批次 JSON 累加合併全地圖</strong>
+          </div>
+          <div class="folder-nav-mini">
+            <button type="button" id="btn-batch-select-all" class="mini-pill-btn">全選</button>
+          </div>
+        </div>
+
+        <!-- Custom JSON Folder Path Filter (optional — default scans footprint-batches/, Downloads, Desktop) -->
+        <div class="local-path-row">
+          <input
+            type="text"
+            id="batch-dir-input"
+            class="local-path-input"
+            placeholder="預設自動列出「專案批次庫 / 下載項目 / 桌面」，也可輸入其他資料夾路徑"
+            spellcheck="false"
+          />
+          <button type="button" id="btn-batch-scan-dir" class="btn-secondary" title="列出指定目錄或重新整理批次 JSON 清單">
+            <i data-lucide="refresh-cw"></i>
+            <span>列出 / 重整</span>
+          </button>
+        </div>
+
+        <!-- In-App Multi-Select Batch JSON List (Works 100% in Built-in Browser & Chrome/Safari!) -->
+        <div id="batch-disk-list" class="batch-disk-list">
+          <div class="subfolder-empty">正在搜尋本機批次 JSON 檔案...</div>
+        </div>
+
+        <div class="batch-import-controls">
+          <div class="segmented" id="batch-import-mode">
+            <button type="button" data-import-mode="merge" class="active">累加至目前全地圖</button>
+            <button type="button" data-import-mode="replace">清空後載入</button>
+          </div>
+          <div class="batch-import-btns">
+            <button type="button" id="btn-import-checked-batches" class="btn-primary" disabled>
+              <i data-lucide="file-up"></i>
+              <span id="btn-import-checked-label">累加匯入已勾選 JSON (0)</span>
+            </button>
+            <button type="button" id="btn-delete-checked-batches" class="btn-secondary batch-del-checked-btn" disabled title="刪除已勾選的本機 JSON 檔案">
+              <i data-lucide="trash-2"></i>
+              <span id="btn-delete-checked-label">刪除已勾選</span>
+            </button>
+            <button type="button" id="btn-pick-batch-json" class="btn-secondary" title="開啟系統選檔視窗挑選一或多份 JSON 檔案">
+              <i data-lucide="folder-open"></i>
+              <span>從系統視窗選擇檔案</span>
+            </button>
+          </div>
+        </div>
+
+        <input
+          type="file"
+          id="input-import-batch-json"
+          class="sr-file-input"
+          multiple
+          accept=".json,application/json"
+        />
+
+        <p class="batch-hint">提示：可直接勾選上方清單（點擊右側垃圾桶可刪除 JSON），或按「從系統視窗選擇檔案」按住 Command / Ctrl 複選多份 JSON。</p>
+        <div id="batch-import-status" class="batch-status-note" hidden></div>
+        <div id="imported-batches-list" class="imported-batches-list" hidden></div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Assign Existing / Unlocated Media into a Specific Slot -->
+  <dialog id="assign-dialog" class="modal-dialog assign-dialog" closedby="any">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h2 class="dialog-title" id="assign-dialog-title">放入照片或影片到此景點格位</h2>
+          <p class="dialog-desc">從本機即時選取照片或影片（零上傳），或從其他景點來源快速指派。</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog="assign-dialog" aria-label="關閉視窗">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <button type="button" id="btn-assign-pick-local" class="grab-option assign-primary-pick">
+        <span class="grab-opt-icon"><i data-lucide="folder-plus"></i></span>
+        <span class="grab-opt-body">
+          <strong>從電腦即時選取照片或影片（不上傳）</strong>
+          <span>直接放入此景點格位，同時自動讀取拍攝時間與影片長度</span>
+        </span>
+      </button>
+
+      <div id="assign-pool-wrap" class="assign-pool-wrap">
+        <div class="section-divider-header">
+          <span id="assign-pool-heading">從現有來源選擇</span>
+        </div>
+        <div id="assign-pool-grid" class="assign-pool-grid"></div>
+      </div>
+
+      <input
+        type="file"
+        id="input-files-spot"
+        class="sr-file-input"
+        multiple
+        accept="image/*,video/*,.heic,.heif,.mov,.mp4,.m4v,.jpg,.jpeg"
+      />
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Full-Screen Route Autoplay Photo Lightbox (1s per photo!) -->
+  <dialog id="journey-lightbox" class="lightbox-dialog journey-lightbox" closedby="any">
+    <div class="lightbox-stage jlb-stage">
+      <div class="lightbox-topbar">
+        <div class="lightbox-title-block">
+          <strong id="jlb-spot-name">吉隆坡</strong>
+          <span id="jlb-step-pill" class="lb-counter">第 2 / 2 站・照片 1 / 3</span>
+        </div>
+        <div class="jlb-top-controls">
+          <div class="jlb-dwell-control" id="jlb-dwell-control" title="自訂每張照片停留秒數（0.3 – 15 秒）">
+            <button type="button" id="btn-jlb-dwell-dec" class="jlb-dwell-step" aria-label="減少停留秒數">−</button>
+            <input
+              type="number"
+              id="input-jlb-dwell-sec"
+              class="jlb-dwell-input"
+              min="0.3"
+              max="15"
+              step="0.5"
+              value="2"
+              aria-label="每張照片播放秒數"
+            />
+            <span class="jlb-dwell-unit">秒/張</span>
+            <button type="button" id="btn-jlb-dwell-inc" class="jlb-dwell-step" aria-label="增加停留秒數">＋</button>
+          </div>
+          <button type="button" id="btn-jlb-toggle" class="jlb-ctrl-btn" title="暫停或繼續（快捷鍵：空白鍵）">
+            <i data-lucide="pause"></i>
+            <span>暫停</span>
+          </button>
+          <button type="button" id="btn-jlb-next-stop" class="jlb-ctrl-btn" title="跳至下一站地圖路線（快捷鍵：→）">
+            <i data-lucide="skip-forward"></i>
+            <span>下一站</span>
+          </button>
+          <button type="button" id="btn-jlb-close" class="lb-icon-btn" title="結束播放並返回地圖（快捷鍵：Esc）" aria-label="結束播放並返回地圖">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox-viewport jlb-viewport">
+        <div class="jlb-frame">
+          <img id="jlb-photo-img" src="" alt="" />
+          <span id="jlb-photo-counter" class="jlb-photo-counter" hidden>1 / 3</span>
+          <div class="jlb-progress-track">
+            <div id="jlb-progress-bar" class="jlb-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="jlb-bottom-area">
+        <div id="jlb-filmstrip" class="jlb-filmstrip" hidden></div>
+        <div class="lightbox-meta-bar">
+          <span id="jlb-filename" class="lb-meta-item">—</span>
+          <span id="jlb-datetime" class="lb-meta-item">—</span>
+          <span id="jlb-coord" class="lb-meta-item coord-mono">—</span>
+          <span id="jlb-speed-badge" class="lb-meta-badge">各張放大輪播 2 秒</span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Cinema Photo & Video Lightbox -->
+  <dialog id="lightbox-dialog" class="lightbox-dialog" closedby="any">
+    <div class="lightbox-stage">
+      <div class="lightbox-topbar">
+        <div class="lightbox-title-block">
+          <strong id="lb-spot-name">富士山・河口湖</strong>
+          <span id="lb-counter" class="lb-counter">1 / 2</span>
+        </div>
+        <div class="jlb-top-controls">
+          <div class="jlb-dwell-control" id="lb-dwell-control" title="自訂自動輪播每張照片秒數（0.3 – 15 秒）">
+            <button type="button" id="btn-lb-dwell-dec" class="jlb-dwell-step" aria-label="減少停留秒數">−</button>
+            <input
+              type="number"
+              id="input-lb-dwell-sec"
+              class="jlb-dwell-input"
+              min="0.3"
+              max="15"
+              step="0.5"
+              value="2"
+              aria-label="每張照片播放秒數"
+            />
+            <span class="jlb-dwell-unit">秒/張</span>
+            <button type="button" id="btn-lb-dwell-inc" class="jlb-dwell-step" aria-label="增加停留秒數">＋</button>
+          </div>
+          <button type="button" id="btn-lb-autoplay" class="jlb-ctrl-btn" title="以自訂秒數自動輪播此景點照片">
+            <i data-lucide="play"></i>
+            <span>自動輪播</span>
+          </button>
+          <button type="button" class="lb-icon-btn" data-close-dialog="lightbox-dialog" aria-label="關閉全螢幕預覽">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox-viewport">
+        <button type="button" id="lb-prev" class="lb-nav-btn lb-prev" aria-label="上一個媒體">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <div id="lb-media-host" class="lb-media-host">
+          <!-- img or video injected cleanly -->
+        </div>
+        <button type="button" id="lb-next" class="lb-nav-btn lb-next" aria-label="下一個媒體">
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="lightbox-meta-bar">
+        <span id="lb-filename" class="lb-meta-item">—</span>
+        <span id="lb-datetime" class="lb-meta-item">—</span>
+        <span id="lb-coord" class="lb-meta-item coord-mono">—</span>
+        <span id="lb-camera" class="lb-meta-item">—</span>
+        <span id="lb-source-badge" class="lb-meta-badge">0 B 上傳</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
