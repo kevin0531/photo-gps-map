@@ -4384,18 +4384,49 @@ dialog.lightbox-dialog::backdrop {
 
 @media (max-width: 720px) {
   .top-hud {
-    top: 10px;
-    left: 10px;
-    right: 10px;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .top-hud .hud-cluster {
+    padding: 4px;
+    gap: 4px;
+  }
+  .hud-brand-bar {
+    padding: 4px;
+    gap: 4px;
+  }
+  .brand-title {
+    display: none;
   }
   .telemetry-pill {
     display: none;
   }
+  .top-hud .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .top-hud .btn-play-route {
+    padding: 6px 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .top-hud .btn-secondary {
+    padding: 6px 8px;
+  }
   .btn-secondary span {
     display: none;
   }
+  .top-hud .btn-primary {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
   .spot-rail {
-    top: 66px;
+    top: 60px;
     left: 10px;
     right: 10px;
     width: auto;
@@ -4465,6 +4496,117 @@ dialog.lightbox-dialog::backdrop {
   .grab-grid,
   .telemetry-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Mobile Full-Screen Lightboxes (#lightbox-dialog & #journey-lightbox) */
+  .lightbox-stage {
+    padding: 10px 12px 12px;
+    gap: 8px;
+  }
+  .lightbox-topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .lightbox-title-block {
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .lightbox-title-block strong {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .lb-counter {
+    flex-shrink: 0;
+    font-size: 11.5px;
+  }
+  .jlb-top-controls {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .jlb-dwell-control {
+    padding: 2px 5px;
+  }
+  .jlb-dwell-step {
+    width: 22px;
+    height: 22px;
+    font-size: 13px;
+  }
+  .jlb-dwell-input {
+    width: 34px;
+    font-size: 12px;
+  }
+  .jlb-dwell-unit {
+    font-size: 11px;
+  }
+  .jlb-ctrl-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .lb-icon-btn {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+  .lb-icon-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+  .lightbox-viewport {
+    position: relative;
+    padding: 4px 0;
+    gap: 0;
+  }
+  .lb-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 36px;
+    height: 36px;
+    background: rgba(14, 13, 12, 0.58);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .lb-prev {
+    left: 6px;
+  }
+  .lb-next {
+    right: 6px;
+  }
+  .lb-media-host img,
+  .lb-media-host video {
+    max-width: 100%;
+    max-height: calc(100dvh - 196px);
+    border-radius: 8px;
+  }
+  .jlb-frame {
+    max-width: 100%;
+    max-height: calc(100dvh - 220px);
+    border-radius: 10px;
+  }
+  .jlb-frame img {
+    max-width: 100%;
+    max-height: calc(100dvh - 220px);
+  }
+  .lightbox-meta-bar {
+    gap: 4px 10px;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .lightbox-meta-bar .coord-mono {
+    font-size: 11px;
+  }
+  .lb-meta-badge {
+    font-size: 11px;
+    padding: 1px 8px;
   }
 }
 
