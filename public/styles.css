@@ -132,7 +132,8 @@ button {
 
 .atlas-shell {
   position: relative;
-  width: 100vw;
+  width: 100%;
+  max-width: 100%;
   height: 100dvh;
   overflow: hidden;
 }
@@ -2076,6 +2077,8 @@ dialog.journey-lightbox {
   padding: 7px 14px;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.15s, border-color 0.15s;
 }
 
@@ -2098,8 +2101,8 @@ dialog.journey-lightbox {
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: min(92vw, 1220px);
-  max-height: calc(100dvh - 188px);
+  max-width: min(94%, 1220px);
+  max-height: 100%;
   border-radius: 14px;
   overflow: hidden;
   background: #0d0c0c;
@@ -2108,8 +2111,8 @@ dialog.journey-lightbox {
 
 .jlb-frame img {
   display: block;
-  max-width: min(92vw, 1220px);
-  max-height: calc(100dvh - 188px);
+  max-width: 100%;
+  max-height: 100%;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -2315,18 +2318,21 @@ dialog.journey-lightbox {
 }
 
 .jlb-bottom-area {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .jlb-filmstrip {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 7px;
-  max-width: min(92vw, 760px);
+  max-width: min(100%, 760px);
   overflow-x: auto;
   padding: 2px 4px;
 }
@@ -4173,17 +4179,25 @@ dialog.lightbox-dialog {
   border: none;
   background: transparent;
   padding: 0;
-  margin: auto;
-  width: 100vw;
-  height: 100dvh;
-  max-width: 100vw;
-  max-height: 100dvh;
+  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   color: #faf8f4;
+  overflow: hidden;
+}
+
+dialog.lightbox-dialog:modal {
+  overscroll-behavior: contain;
 }
 
 dialog.lightbox-dialog::backdrop {
   background: rgba(14, 13, 12, 0.92);
   backdrop-filter: blur(10px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .lightbox-stage {
@@ -4192,19 +4206,25 @@ dialog.lightbox-dialog::backdrop {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 18px 24px 20px;
+  gap: 10px;
+  overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
 }
 
 .lightbox-topbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
 }
 
 .lightbox-title-block {
   display: flex;
   align-items: baseline;
   gap: 12px;
+  min-width: 0;
 }
 
 .lightbox-title-block strong {
@@ -4246,28 +4266,35 @@ dialog.lightbox-dialog::backdrop {
 }
 
 .lightbox-viewport {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 18px;
-  padding: 12px 0;
+  padding: 6px 0;
+  overflow: hidden;
 }
 
 .lb-media-host {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
+  min-height: 0;
+  width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .lb-media-host img,
 .lb-media-host video {
   max-width: 100%;
-  max-height: calc(100dvh - 150px);
+  max-height: 100%;
+  width: auto;
+  height: auto;
   border-radius: 10px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   background: #000;
@@ -4275,14 +4302,23 @@ dialog.lightbox-dialog::backdrop {
 }
 
 .lightbox-meta-bar {
+  flex-shrink: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 6px 14px;
   font-size: 13px;
   color: rgba(250, 248, 244, 0.9);
   font-variant-numeric: tabular-nums;
+}
+
+.lb-meta-item {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lightbox-meta-bar .coord-mono {
@@ -4384,20 +4420,33 @@ dialog.lightbox-dialog::backdrop {
 
 @media (max-width: 720px) {
   .top-hud {
-    top: 8px;
-    left: 8px;
-    right: 8px;
-    gap: 6px;
-    flex-wrap: wrap;
-    row-gap: 6px;
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 4px;
+    flex-wrap: nowrap;
   }
   .top-hud .hud-cluster {
-    padding: 4px;
-    gap: 4px;
+    padding: 3px;
+    gap: 3px;
+    max-width: 100%;
   }
   .hud-brand-bar {
-    padding: 4px;
-    gap: 4px;
+    padding: 3px;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .center-journey-bar {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: visible;
+  }
+  .country-play-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .hud-actions {
+    flex-shrink: 0;
   }
   .brand-title {
     display: none;
@@ -4406,49 +4455,87 @@ dialog.lightbox-dialog::backdrop {
     display: none;
   }
   .top-hud .icon-btn {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
   .top-hud .btn-play-route {
-    padding: 6px 9px;
-    font-size: 12px;
+    padding: 5px 8px;
+    font-size: 11.5px;
     gap: 4px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  #play-country-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
   }
   .top-hud .btn-secondary {
-    padding: 6px 8px;
+    padding: 5px 7px;
   }
-  .btn-secondary span {
+  .top-hud .btn-secondary span {
     display: none;
   }
   .top-hud .btn-primary {
-    padding: 6px 10px;
-    font-size: 12px;
-    gap: 5px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .country-play-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: -44px;
+    right: auto;
+    width: min(280px, calc(100vw - 24px));
+  }
+  .atlas-shell.drawer-open .leaflet-bottom.leaflet-right {
+    right: 0;
   }
   .spot-rail {
-    top: 60px;
-    left: 10px;
-    right: 10px;
+    top: calc(max(8px, env(safe-area-inset-top)) + 46px);
+    left: 8px;
+    right: 8px;
     width: auto;
-    bottom: 72px;
+    max-width: calc(100% - 16px);
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 495;
   }
   .spot-drawer {
     top: auto;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
     width: auto;
-    max-height: 74dvh;
+    max-width: calc(100% - 16px);
+    max-height: 76dvh;
+    z-index: 520;
+  }
+  .drawer-footer {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .drawer-footer .btn-secondary,
+  .drawer-footer .btn-primary {
+    padding: 7px 10px;
+    font-size: 12.5px;
+    min-width: 0;
   }
   .journey-dock {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: calc(100% - 16px);
+    z-index: 510;
+  }
+  .journey-dock-title {
+    min-width: 0;
   }
   .atlas-shell.playback-immersive .journey-dock {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
     padding: 7px 10px;
     gap: 0;
   }
@@ -4470,6 +4557,8 @@ dialog.lightbox-dialog::backdrop {
   .atlas-shell.playback-immersive .journey-step-counter {
     font-size: 11px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .atlas-shell.playback-immersive .dock-dwell-control,
   .atlas-shell.playback-immersive .journey-dock-bottom {
@@ -4489,9 +4578,20 @@ dialog.lightbox-dialog::backdrop {
     flex-shrink: 0;
   }
   .bottom-map-controls {
-    left: 10px;
-    bottom: 10px;
+    left: 8px;
+    right: 54px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    gap: 5px;
     flex-wrap: wrap;
+  }
+  .bottom-map-controls .hud-cluster {
+    padding: 3px;
+    gap: 2px;
+  }
+  .bottom-map-controls .style-btn {
+    padding: 5px 7px;
+    font-size: 11.5px;
+    gap: 4px;
   }
   .grab-grid,
   .telemetry-strip {
@@ -4500,7 +4600,7 @@ dialog.lightbox-dialog::backdrop {
 
   /* Mobile Full-Screen Lightboxes (#lightbox-dialog & #journey-lightbox) */
   .lightbox-stage {
-    padding: 10px 12px 12px;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     gap: 8px;
   }
   .lightbox-topbar {
@@ -4524,15 +4624,18 @@ dialog.lightbox-dialog::backdrop {
   .lb-counter {
     flex-shrink: 0;
     font-size: 11.5px;
+    white-space: nowrap;
   }
   .jlb-top-controls {
     width: 100%;
     justify-content: flex-end;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
+    min-width: 0;
   }
   .jlb-dwell-control {
-    padding: 2px 5px;
+    padding: 2px 4px;
+    flex-shrink: 0;
   }
   .jlb-dwell-step {
     width: 22px;
@@ -4540,16 +4643,18 @@ dialog.lightbox-dialog::backdrop {
     font-size: 13px;
   }
   .jlb-dwell-input {
-    width: 34px;
+    width: 30px;
     font-size: 12px;
   }
   .jlb-dwell-unit {
     font-size: 11px;
   }
   .jlb-ctrl-btn {
-    padding: 5px 10px;
+    padding: 5px 9px;
     font-size: 12px;
     gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .lb-icon-btn {
     width: 34px;
@@ -4562,7 +4667,7 @@ dialog.lightbox-dialog::backdrop {
   }
   .lightbox-viewport {
     position: relative;
-    padding: 4px 0;
+    padding: 2px 0;
     gap: 0;
   }
   .lb-nav-btn {
@@ -4584,22 +4689,30 @@ dialog.lightbox-dialog::backdrop {
   .lb-media-host img,
   .lb-media-host video {
     max-width: 100%;
-    max-height: calc(100dvh - 196px);
+    max-height: 100%;
     border-radius: 8px;
   }
   .jlb-frame {
     max-width: 100%;
-    max-height: calc(100dvh - 220px);
+    max-height: 100%;
     border-radius: 10px;
   }
   .jlb-frame img {
     max-width: 100%;
-    max-height: calc(100dvh - 220px);
+    max-height: 100%;
+  }
+  .jlb-filmstrip {
+    max-width: 100%;
+    gap: 5px;
+  }
+  .jlb-thumb {
+    flex: 0 0 50px;
+    height: 36px;
   }
   .lightbox-meta-bar {
-    gap: 4px 10px;
+    gap: 3px 8px;
     font-size: 11.5px;
-    line-height: 1.4;
+    line-height: 1.35;
   }
   .lightbox-meta-bar .coord-mono {
     font-size: 11px;
@@ -4607,6 +4720,26 @@ dialog.lightbox-dialog::backdrop {
   .lb-meta-badge {
     font-size: 11px;
     padding: 1px 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .top-hud .btn-play-route,
+  .top-hud .btn-primary {
+    padding: 5px 6px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .top-hud .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .jlb-top-controls {
+    gap: 4px;
+  }
+  .jlb-ctrl-btn {
+    padding: 4px 7px;
+    font-size: 11.5px;
   }
 }
 

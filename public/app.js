@@ -6720,6 +6720,13 @@ async function init() {
 
   initMap();
   bindEvents();
+  if (window.innerWidth <= 720) {
+    const rail = $('spot-rail');
+    if (rail && !rail.classList.contains('collapsed')) {
+      rail.classList.add('collapsed');
+      $('btn-toggle-rail')?.setAttribute('aria-expanded', 'false');
+    }
+  }
   updateSmartCurateButtons();
   syncDwellInputs();
   refreshIcons();
