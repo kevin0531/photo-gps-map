@@ -5021,11 +5021,19 @@ function bindEvents() {
     true
   );
 
-  // Toggle left spot rail
+  // Toggle / close left spot rail
   $('btn-toggle-rail').addEventListener('click', () => {
     const rail = $('spot-rail');
     const collapsed = rail.classList.toggle('collapsed');
     $('btn-toggle-rail').setAttribute('aria-expanded', String(!collapsed));
+  });
+
+  $('btn-close-rail')?.addEventListener('click', () => {
+    const rail = $('spot-rail');
+    if (rail && !rail.classList.contains('collapsed')) {
+      rail.classList.add('collapsed');
+      $('btn-toggle-rail')?.setAttribute('aria-expanded', 'false');
+    }
   });
 
   // Open Batch JSON Export & Cumulative Import Dialog
@@ -5532,6 +5540,13 @@ function bindEvents() {
     }
     const row = e.target.closest('[data-select-spot]');
     if (!row) return;
+    if (window.innerWidth <= 720) {
+      const rail = $('spot-rail');
+      if (rail && !rail.classList.contains('collapsed')) {
+        rail.classList.add('collapsed');
+        $('btn-toggle-rail')?.setAttribute('aria-expanded', 'false');
+      }
+    }
     selectSpot(row.dataset.selectSpot, true);
   });
 

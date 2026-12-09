@@ -100,6 +100,19 @@
     <!-- Left Collapsible Spot Directory Rail -->
     <aside id="spot-rail" class="floating-panel spot-rail" aria-label="景點足跡清單">
       <div class="rail-header">
+        <div class="rail-titlebar">
+          <span class="rail-titlebar-heading">景點足跡清單</span>
+          <button
+            type="button"
+            id="btn-close-rail"
+            class="rail-close-btn"
+            title="關閉景點面板"
+            aria-label="關閉景點面板"
+          >
+            <i data-lucide="x"></i>
+            <span>關閉</span>
+          </button>
+        </div>
         <div class="rail-filter-row" role="tablist" aria-label="篩選景點">
           <button type="button" class="chip active" data-filter="all" role="tab" aria-selected="true">全部</button>
           <button type="button" class="chip" data-filter="video" role="tab" aria-selected="false">含影片</button>
