@@ -3033,7 +3033,7 @@ async function loadMountedVolumes() {
     if (!data.accessible || !Array.isArray(data.volumes)) {
       listEl.innerHTML = `
         <div class="volume-perm-note">
-          目前本機服務尚未取得外接磁碟存取權限。請直接點擊下方「<strong>由系統視窗選取或拖曳資料夾</strong>」選取外接硬碟資料夾（免系統權限、0 B 上傳）。
+          目前本機服務尚未取得外接磁碟存取權限。請直接點擊下方「<strong>選取整個資料夾</strong>」選取外接硬碟資料夾（免系統權限、0 B 上傳）。
         </div>
       `;
       return;
@@ -3131,7 +3131,7 @@ async function loadFolderBrowser(dirPath = '') {
     listEl.innerHTML = isPerm
       ? `
         <div class="volume-perm-note">
-          系統權限限制了本機服務直接列舉此路徑。建議直接點擊下方「<strong>由系統視窗選取或拖曳資料夾</strong>」零上傳讀取外接硬碟，或在系統隱私設定中允許存取可卸除式磁碟。
+          系統權限限制了本機服務直接列舉此路徑。建議直接點擊下方「<strong>選取整個資料夾</strong>」零上傳讀取外接硬碟，或在系統隱私設定中允許存取可卸除式磁碟。
         </div>
       `
       : '';
