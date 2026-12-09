@@ -84,7 +84,8 @@
         </button>
         <button type="button" id="btn-open-grab" class="btn-primary">
           <i data-lucide="scan-search"></i>
-          <span>快速抓取 GPS</span>
+          <span class="label-full">快速抓取 GPS</span>
+          <span class="label-short">抓 GPS</span>
         </button>
       </div>
     </header>
@@ -217,7 +218,8 @@
             hidden
           >
             <input type="checkbox" id="chk-drawer-keep-selfie" checked />
-            <span>保留 1 張自拍</span>
+            <span class="label-full">保留 1 張自拍</span>
+            <span class="label-short">留自拍</span>
           </label>
           <div id="drawer-relink-bar" class="drawer-relink-bar" hidden>
             <span id="drawer-relink-status" class="drawer-connected-note" hidden></span>
@@ -286,7 +288,8 @@
       <div class="drawer-footer">
         <label for="input-files-drawer" id="btn-drawer-add-media" class="btn-secondary batch-pick-label" role="button" tabindex="0">
           <i data-lucide="file-plus-2"></i>
-          <span>補抓照片 / 影片</span>
+          <span class="label-full">補抓照片 / 影片</span>
+          <span class="label-short">補抓媒體</span>
           <input
             type="file"
             id="input-files-drawer"
@@ -297,7 +300,8 @@
         </label>
         <button type="button" id="btn-drawer-play" class="btn-primary">
           <i data-lucide="play"></i>
-          <span>檢視全部影像</span>
+          <span class="label-full">檢視全部影像</span>
+          <span class="label-short">檢視影像</span>
         </button>
         <button
           type="button"
@@ -408,7 +412,7 @@
       <div class="hud-cluster map-view-bar" role="group" aria-label="足跡顯示選項">
         <button type="button" id="btn-toggle-pin-style" class="style-btn" title="切換精簡標記與拼貼足跡">
           <i data-lucide="map-pin"></i>
-          <span id="pin-style-label">精簡標記</span>
+          <span id="pin-style-label"><span class="label-full">精簡標記</span><span class="label-short">標記</span></span>
         </button>
         <button
           type="button"
@@ -418,7 +422,8 @@
           title="顯示或隱藏足跡路線"
         >
           <i data-lucide="square" id="route-toggle-icon"></i>
-          <span>足跡路線</span>
+          <span class="label-full">足跡路線</span>
+          <span class="label-short">路線</span>
         </button>
         <button type="button" id="btn-fit-all" class="style-btn" title="縮放至全部足跡">
           <i data-lucide="maximize-2"></i>
@@ -835,7 +840,7 @@
               value="2"
               aria-label="每張照片播放秒數"
             />
-            <span class="jlb-dwell-unit">秒/張</span>
+            <span class="jlb-dwell-unit"><span class="label-full">秒/張</span><span class="label-short">秒</span></span>
             <button type="button" id="btn-jlb-dwell-inc" class="jlb-dwell-step" aria-label="增加停留秒數">＋</button>
           </div>
           <button type="button" id="btn-jlb-toggle" class="jlb-ctrl-btn" title="暫停或繼續（快捷鍵：空白鍵）">
@@ -895,7 +900,7 @@
               value="2"
               aria-label="每張照片播放秒數"
             />
-            <span class="jlb-dwell-unit">秒/張</span>
+            <span class="jlb-dwell-unit"><span class="label-full">秒/張</span><span class="label-short">秒</span></span>
             <button type="button" id="btn-lb-dwell-inc" class="jlb-dwell-step" aria-label="增加停留秒數">＋</button>
           </div>
           <button type="button" id="btn-lb-autoplay" class="jlb-ctrl-btn" title="以自訂秒數自動輪播此景點照片">

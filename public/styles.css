@@ -78,6 +78,10 @@ button {
   display: none !important;
 }
 
+.label-short {
+  display: none;
+}
+
 .sr-file-input {
   position: absolute;
   width: 1px;
@@ -4419,6 +4423,12 @@ dialog.lightbox-dialog::backdrop {
 }
 
 @media (max-width: 720px) {
+  .label-full {
+    display: none;
+  }
+  .label-short {
+    display: inline;
+  }
   .top-hud {
     top: max(8px, env(safe-area-inset-top));
     left: max(8px, env(safe-area-inset-left));
@@ -4520,6 +4530,25 @@ dialog.lightbox-dialog::backdrop {
     padding: 7px 10px;
     font-size: 12.5px;
     min-width: 0;
+    white-space: nowrap;
+  }
+  .rail-filter-row .chip {
+    white-space: nowrap;
+    padding: 5px 6px;
+  }
+  .segmented button {
+    white-space: nowrap;
+    padding: 4px 8px;
+  }
+  .smart-curate-btn {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .mini-pill-btn {
+    white-space: nowrap;
   }
   .journey-dock {
     left: 8px;
@@ -4591,7 +4620,12 @@ dialog.lightbox-dialog::backdrop {
   .bottom-map-controls .style-btn {
     padding: 5px 7px;
     font-size: 11.5px;
-    gap: 4px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .bottom-map-controls .style-btn svg {
+    width: 13px;
+    height: 13px;
   }
   .grab-grid,
   .telemetry-strip {

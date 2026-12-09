@@ -626,9 +626,12 @@ function renderRegionBar() {
   // Update 1-click country autoplay button label & dropdown menu (ONLY countries with real photos)
   const playBtn = $('btn-play-country-route');
   const playLabel = $('play-country-label');
+  const compactMobile = window.innerWidth <= 720;
   if (state.playback.active) {
     playBtn.classList.add('is-playing');
-    if (state.playback.completed) {
+    if (compactMobile) {
+      playLabel.textContent = state.playback.country;
+    } else if (state.playback.completed) {
       playLabel.textContent = `已完成：${state.playback.country}`;
     } else if (state.playback.paused) {
       playLabel.textContent = `已暫停：${state.playback.country}`;
@@ -637,8 +640,13 @@ function renderRegionBar() {
     }
   } else {
     playBtn.classList.remove('is-playing');
-    playLabel.textContent =
-      state.activeRegion !== 'ALL' ? `播放${state.activeRegion}路線` : '播放國家路線';
+    if (compactMobile) {
+      playLabel.textContent =
+        state.activeRegion !== 'ALL' ? `播放${state.activeRegion}` : '播放路線';
+    } else {
+      playLabel.textContent =
+        state.activeRegion !== 'ALL' ? `播放${state.activeRegion}路線` : '播放國家路線';
+    }
   }
 
   const optHost = $('country-play-options');
@@ -1806,10 +1814,16 @@ function updateSmartCurateButtons() {
     railBtn.setAttribute('aria-pressed', String(state.smartTwoPhotoActive));
   }
   if (railLabel) {
-    railLabel.textContent =
-      !keepSelfie || n <= 1
-        ? `每景點隨機精選 ${n} 張（純特色）`
-        : `每景點隨機精選 ${n} 張（特色 + 1 自拍）`;
+    const compactMobile = window.innerWidth <= 720;
+    if (compactMobile) {
+      railLabel.textContent =
+        !keepSelfie || n <= 1 ? `隨機精選 ${n} 張` : `隨機精選 ${n} 張（含自拍）`;
+    } else {
+      railLabel.textContent =
+        !keepSelfie || n <= 1
+          ? `每景點隨機精選 ${n} 張（純特色）`
+          : `每景點隨機精選 ${n} 張（特色 + 1 自拍）`;
+    }
   }
   const heading = $('smart-rule-heading');
   if (heading) heading.textContent = getSmartSummaryPhrase(n, keepSelfie);
@@ -1887,7 +1901,12 @@ function renderSpotDrawer() {
   if (rerollSpotBtn) {
     rerollSpotBtn.hidden = swapCandidatesCount === 0;
     const lbl = $('drawer-reroll-label');
-    if (lbl) lbl.textContent = `隨機換一批 (${swapCandidatesCount})`;
+    if (lbl) {
+      lbl.textContent =
+        window.innerWidth <= 720
+          ? `換一批 (${swapCandidatesCount})`
+          : `隨機換一批 (${swapCandidatesCount})`;
+    }
   }
   const drawerSelfieWrap = $('drawer-keep-selfie-wrap');
   if (drawerSelfieWrap) {
@@ -1912,7 +1931,10 @@ function renderSpotDrawer() {
       relinkOrigBtn.hidden = true;
       if (relinkStatusEl) {
         relinkStatusEl.hidden = false;
-        relinkStatusEl.textContent = `已連原路徑・此景點 ${activePhotos.length} 張照片已全數展示（無更多同地點照片）`;
+        relinkStatusEl.textContent =
+          window.innerWidth <= 720
+            ? `已連原路徑・共 ${activePhotos.length} 張已全展示`
+            : `已連原路徑・此景點 ${activePhotos.length} 張照片已全數展示（無更多同地點照片）`;
         relinkStatusEl.title = primaryDir ? `目前連結路徑：${primaryDir}` : '此景點照片已全數展示';
       }
       if (relinkPickBtn) relinkPickBtn.hidden = false;
@@ -4860,10 +4882,11 @@ function updateCinemaAutoplayButton() {
   const dwellWrap = $('lb-dwell-control');
   if (dwellWrap) dwellWrap.hidden = !hasMulti;
   btn.classList.toggle('is-playing', state.lightbox.autoplay);
+  const compactMobile = window.innerWidth <= 720;
   if (state.lightbox.autoplay) {
-    btn.innerHTML = `<i data-lucide="pause"></i><span>暫停輪播</span>`;
+    btn.innerHTML = `<i data-lucide="pause"></i><span>${compactMobile ? '暫停' : '暫停輪播'}</span>`;
   } else {
-    btn.innerHTML = `<i data-lucide="play"></i><span>自動輪播</span>`;
+    btn.innerHTML = `<i data-lucide="play"></i><span>${compactMobile ? '輪播' : '自動輪播'}</span>`;
   }
   refreshIcons();
 }
@@ -5816,7 +5839,7 @@ function bindEvents() {
     const isCollage = state.pinStyle === 'collage';
     const btn = $('btn-toggle-pin-style');
     btn.classList.toggle('active', isCollage);
-    btn.innerHTML = `<i data-lucide="${isCollage ? 'layout-grid' : 'map-pin'}"></i><span id="pin-style-label">${isCollage ? '拼貼足跡' : '精簡標記'}</span>`;
+    btn.innerHTML = `<i data-lucide="${isCollage ? 'layout-grid' : 'map-pin'}"></i><span id="pin-style-label"><span class="label-full">${isCollage ? '拼貼足跡' : '精簡標記'}</span><span class="label-short">${isCollage ? '拼貼' : '標記'}</span></span>`;
     renderMapMarkersAndRoutes();
     refreshIcons();
   });
