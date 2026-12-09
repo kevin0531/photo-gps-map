@@ -1224,9 +1224,14 @@ function renderSpotRail() {
       state.spots.length === 0
         ? '直接將照片、影片、資料夾或足跡 JSON 拖曳到地圖上，或點擊右上角「快速抓取 GPS」（0 B 上傳，完全在您的瀏覽器本機運算）。'
         : '目前篩選條件下沒有景點，可切換篩選或點擊右上角「快速抓取 GPS」。';
+    const demoBtn =
+      state.spots.length === 0
+        ? `<div style="margin-top: 12px;"><button type="button" class="mini-pill-btn smart-apply-pill" data-load-demo-spots="1">載入 3 張示範足跡</button></div>`
+        : '';
     listEl.innerHTML = `
       <div style="padding: 28px 14px; text-align: center; color: var(--ink-muted); font-size: 13px; line-height: 1.6;">
-        ${emptyMsg}
+        <div>${emptyMsg}</div>
+        ${demoBtn}
       </div>
     `;
     return;
@@ -3372,6 +3377,11 @@ async function ingestBrowserFiles(fileList, assignToSelectedSpot = false, option
     ? state.spots.find((s) => s.id === state.selectedSpotId)
     : null;
 
+  // If only built-in demo footprints are on the map, clear them automatically when the user adds their own real files
+  if (!targetSpot && state.spots.length > 0 && state.spots.every((s) => s.isDemo)) {
+    clearDemoFootprintsState();
+  }
+
   // Replace current footprints ONLY when explicitly grabbing via Grab Dialog in replace mode (NEVER on full-map drop!)
   if (!targetSpot && !forceMerge && state.folderBrowser.scanMode === 'replace' && result.items.length >= 2) {
     stopCountryPlayback(false);
@@ -4335,6 +4345,10 @@ function mergeParsedBatchEntries(parsedEntries, mode = 'merge') {
   if (!parsedEntries || parsedEntries.length === 0) {
     showToast('沒有可匯入的足跡 JSON 資料');
     return false;
+  }
+
+  if (mode === 'merge' && state.spots.length > 0 && state.spots.every((s) => s.isDemo)) {
+    clearDemoFootprintsState();
   }
 
   if (mode === 'replace') {
@@ -5428,6 +5442,10 @@ function bindEvents() {
   // Spot list row click, keyboard activation, bulk region-group move, & drag-to-merge spot/country!
   const spotListEl = $('spot-list');
   spotListEl.addEventListener('click', (e) => {
+    if (e.target.closest('[data-load-demo-spots]')) {
+      loadBuiltInDemoFootprints({ silent: false });
+      return;
+    }
     if (e.target.closest('[data-move-region-group]')) return;
     const removeCountryBtn = e.target.closest('[data-remove-country]');
     if (removeCountryBtn) {
@@ -6592,6 +6610,76 @@ function bindEvents() {
 // Bootstrap
 // ---------------------------------------------------------------------------
 
+function clearDemoFootprintsState() {
+  stopCountryPlayback(false);
+  state.mediaById.clear();
+  state.spots = [];
+  state.unlocatedIds = [];
+  state.selectedSpotId = null;
+  state.activeRegion = 'ALL';
+}
+
+async function loadBuiltInDemoFootprints({ silent = false } = {}) {
+  try {
+    const res = await fetch('./demo/demo-spots.json', { cache: 'no-cache' });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.spots) || !Array.isArray(data.media)) return false;
+
+    clearDemoFootprintsState();
+    for (const m of data.media) {
+      if (!m || !m.id) continue;
+      state.excludedMediaIds.delete(m.id);
+      const url = m.demoUrl || '';
+      state.mediaById.set(m.id, {
+        ...m,
+        sourceKind: 'demo-sample',
+        thumbUrl: url,
+        fullUrl: url,
+        embeddedThumb: null,
+        embeddedFull: null,
+        isDemo: true,
+      });
+    }
+    for (const sp of data.spots) {
+      const validIds = (sp.mediaIds || []).filter((id) => state.mediaById.has(id));
+      if (validIds.length === 0) continue;
+      state.spots.push({
+        id: sp.id,
+        name: sp.name,
+        customName: true,
+        customRegion: true,
+        needsGeocode: false,
+        region: sp.region || '義大利',
+        lat: sp.lat,
+        lng: sp.lng,
+        slotLimit: Math.min(12, Math.max(1, sp.slotLimit || 3)),
+        mediaIds: validIds,
+        candidatePool: [],
+        offlineCandidates: [],
+        sourceDirs: [],
+        note: sp.note || '',
+        firstDate: sp.firstDate || '',
+        lastDate: sp.lastDate || '',
+        isCustom: false,
+        isDemo: true,
+      });
+    }
+    state.spots.sort((a, b) => (a.firstDate || '').localeCompare(b.firstDate || ''));
+    state.stats.totalFiles = state.mediaById.size;
+    state.stats.gpsFoundCount = state.mediaById.size;
+    fitBoundsForRegion('ALL');
+    renderAll();
+    if (!silent) {
+      showToast('已載入 3 張義大利示範足跡（可點「播放國家路線」體驗，拖入自己的照片即自動切換）', 4800);
+    }
+    return true;
+  } catch {
+    renderAll();
+    return false;
+  }
+}
+
 async function detectLocalServer() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -6647,7 +6735,7 @@ async function init() {
       renderAll();
     }
   } else {
-    renderAll();
+    await loadBuiltInDemoFootprints({ silent: true });
   }
 }
 

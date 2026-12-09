@@ -6,6 +6,7 @@ footprint-batches/
 # Personal photos and videos (never commit personal media or GPS EXIF data)
 *.jpg
 *.JPG
+!public/demo/*.jpg
 *.jpeg
 *.JPEG
 *.heic
