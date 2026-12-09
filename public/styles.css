@@ -644,11 +644,12 @@ button {
   background: var(--surface-solid);
   color: var(--ink);
   border-radius: var(--radius-pill);
-  padding: 4px 10px 4px 8px;
+  padding: 5px 10px 5px 8px;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.15s var(--ease-out), border-color 0.15s, color 0.15s;
 }
 
@@ -661,6 +662,12 @@ button {
 .rail-close-btn svg {
   width: 14px;
   height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.rail-close-btn span {
+  line-height: 1;
 }
 
 .rail-filter-row {

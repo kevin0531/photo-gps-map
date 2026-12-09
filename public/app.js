@@ -679,123 +679,32 @@ function buildCollageMarkerHtml(spot, isSelected) {
     state.playback.stops[state.playback.index]?.spot?.id === spot.id;
   const activeClasses = `${isSelected || isPlayingStop ? 'is-selected' : ''} ${isPlayingStop ? 'is-playing-stop' : ''}`.trim();
 
-  if (state.pinStyle === 'compact') {
-    const cover = active[0];
-    const thumbHtml = cover ? buildResilientThumbImg(cover, spot.name) : `<i data-lucide="map-pin"></i>`;
-    return `
-      <div class="compact-pin ${activeClasses}" data-spot-id="${escapeHtml(spot.id)}">
-        <div class="compact-circle">${thumbHtml}</div>
-        <span class="compact-badge">${quotaText}</span>
-        <div class="compact-label">${escapeHtml(spot.name)}</div>
-      </div>
-    `;
-  }
-
-  // Collage Mode: adapts cleanly to 0, 1, 2, 3, or 4+ filled items
-  let mosaicHtml = '';
-  if (filled === 0) {
-    mosaicHtml = `
-      <div class="collage-mosaic layout-empty">
-        <i data-lucide="image-plus"></i>
-        <span>待放 ${spot.slotLimit} 格</span>
-      </div>
-    `;
-  } else {
-    const displayCount = Math.min(filled, 4);
-    const extraCount = filled - 4;
-    const tiles = active.slice(0, displayCount).map((m, idx) => {
-      const isLastWithExtra = idx === 3 && extraCount > 0;
-      const imgTag = buildResilientThumbImg(m, m.name);
-      const videoTag =
-        m.type === 'video' && !isLastWithExtra
-          ? `<span class="mosaic-video-badge" aria-label="影片"><i data-lucide="play"></i></span>`
-          : '';
-      const moreTag = isLastWithExtra
-        ? `<span class="mosaic-more-badge">+${extraCount + 1}</span>`
-        : '';
-      return `<div class="mosaic-tile">${imgTag}${videoTag}${moreTag}</div>`;
-    });
-
-    mosaicHtml = `<div class="collage-mosaic layout-${displayCount}">${tiles.join('')}</div>`;
-  }
-
+  const cover = active[0];
+  const thumbHtml = cover ? buildResilientThumbImg(cover, spot.name) : `<i data-lucide="map-pin"></i>`;
   return `
-    <div class="collage-pin ${activeClasses}" data-spot-id="${escapeHtml(spot.id)}">
-      <div class="collage-card">
-        ${mosaicHtml}
-        <div class="collage-label-row">
-          <span class="collage-spot-title">${escapeHtml(spot.name)}</span>
-          <span class="collage-quota-tag" title="已放 / 自訂上限">${quotaText}</span>
-        </div>
-      </div>
-      <div class="collage-stem"></div>
-      <div class="collage-dot"></div>
+    <div class="compact-pin ${activeClasses}" data-spot-id="${escapeHtml(spot.id)}">
+      <div class="compact-circle">${thumbHtml}</div>
+      <span class="compact-badge">${quotaText}</span>
+      <div class="compact-label">${escapeHtml(spot.name)}</div>
     </div>
   `;
 }
 
 function buildRegionClusterMarkerHtml(groupSpots) {
   const allActive = [];
-  let totalQuota = 0;
   for (const s of groupSpots) {
-    totalQuota += s.slotLimit;
     for (const m of getSpotActiveMedia(s)) {
       allActive.push(m);
     }
   }
   const regionName = groupSpots[0].region;
-  const filled = allActive.length;
-
-  if (state.pinStyle === 'compact') {
-    const cover = allActive[0];
-    const thumbHtml = cover ? buildResilientThumbImg(cover, regionName) : `<i data-lucide="map-pin"></i>`;
-    return `
-      <div class="compact-pin is-region-cluster">
-        <div class="compact-circle">${thumbHtml}</div>
-        <span class="compact-badge">${groupSpots.length} 站</span>
-        <div class="compact-label">${escapeHtml(regionName)}・${groupSpots.length} 景點</div>
-      </div>
-    `;
-  }
-
-  const displayCount = Math.min(filled, 4);
-  const extraCount = filled - 4;
-
-  let mosaicHtml = '';
-  if (filled === 0) {
-    mosaicHtml = `
-      <div class="collage-mosaic layout-empty">
-        <i data-lucide="map-pin"></i>
-        <span>${groupSpots.length} 景點</span>
-      </div>
-    `;
-  } else {
-    const tiles = allActive.slice(0, displayCount).map((m, idx) => {
-      const isLastWithExtra = idx === 3 && extraCount > 0;
-      const imgTag = buildResilientThumbImg(m, m.name);
-      const videoTag =
-        m.type === 'video' && !isLastWithExtra
-          ? `<span class="mosaic-video-badge" aria-label="影片"><i data-lucide="play"></i></span>`
-          : '';
-      const moreTag = isLastWithExtra
-        ? `<span class="mosaic-more-badge">+${extraCount + 1}</span>`
-        : '';
-      return `<div class="mosaic-tile">${imgTag}${videoTag}${moreTag}</div>`;
-    });
-    mosaicHtml = `<div class="collage-mosaic layout-${displayCount}">${tiles.join('')}</div>`;
-  }
-
+  const cover = allActive[0];
+  const thumbHtml = cover ? buildResilientThumbImg(cover, regionName) : `<i data-lucide="map-pin"></i>`;
   return `
-    <div class="collage-pin is-region-cluster">
-      <div class="collage-card">
-        ${mosaicHtml}
-        <div class="collage-label-row">
-          <span class="collage-spot-title">${escapeHtml(regionName)}・${groupSpots.length} 景點</span>
-          <span class="collage-quota-tag" title="本區媒體數 / 總格數">${filled}/${totalQuota}</span>
-        </div>
-      </div>
-      <div class="collage-stem"></div>
-      <div class="collage-dot"></div>
+    <div class="compact-pin is-region-cluster">
+      <div class="compact-circle">${thumbHtml}</div>
+      <span class="compact-badge">${groupSpots.length} 站</span>
+      <div class="compact-label">${escapeHtml(regionName)}・${groupSpots.length} 景點</div>
     </div>
   `;
 }
@@ -5849,22 +5758,12 @@ function bindEvents() {
     btn.addEventListener('click', () => setBasemap(btn.dataset.basemap));
   });
 
-  $('btn-toggle-pin-style').addEventListener('click', () => {
-    state.pinStyle = state.pinStyle === 'collage' ? 'compact' : 'collage';
-    const isCollage = state.pinStyle === 'collage';
-    const btn = $('btn-toggle-pin-style');
-    btn.classList.toggle('active', isCollage);
-    btn.innerHTML = `<i data-lucide="${isCollage ? 'layout-grid' : 'map-pin'}"></i><span id="pin-style-label"><span class="label-full">${isCollage ? '拼貼足跡' : '精簡標記'}</span><span class="label-short">${isCollage ? '拼貼' : '標記'}</span></span>`;
-    renderMapMarkersAndRoutes();
-    refreshIcons();
-  });
-
   $('btn-toggle-routes').addEventListener('click', () => {
     state.showRoutes = !state.showRoutes;
     const btn = $('btn-toggle-routes');
     btn.classList.toggle('active', state.showRoutes);
     btn.setAttribute('aria-pressed', String(state.showRoutes));
-    btn.innerHTML = `<i data-lucide="${state.showRoutes ? 'check-square' : 'square'}"></i><span>足跡路線</span>`;
+    btn.innerHTML = `<i data-lucide="${state.showRoutes ? 'check-square' : 'square'}"></i><span class="label-full">足跡路線</span><span class="label-short">路線</span>`;
     renderMapMarkersAndRoutes();
     refreshIcons();
   });
