@@ -4,6 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>足跡地圖 — 照片與影片全地圖 GPS 足跡</title>
+  <meta
+    name="description"
+    content="零上傳讀取照片與影片 GPS 標頭，立即在地圖標註全球旅遊足跡、支援全螢幕燈箱與國家路線自動播放。"
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kevin0531.github.io/photo-gps-map/" />
+  <meta property="og:title" content="足跡地圖 — 照片與影片全地圖 GPS 足跡" />
+  <meta
+    property="og:description"
+    content="不上傳原檔，直接讀取照片與影片 GPS 座標標註於全球地圖，支援全螢幕燈箱與路線播放。"
+  />
+  <meta property="og:image" content="https://kevin0531.github.io/photo-gps-map/demo/cinque-terre.jpg" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="足跡地圖 — 照片與影片全地圖 GPS 足跡" />
+  <meta
+    name="twitter:description"
+    content="不上傳原檔，直接讀取照片與影片 GPS 座標標註於全球地圖，支援全螢幕燈箱與路線播放。"
+  />
+  <meta name="twitter:image" content="https://kevin0531.github.io/photo-gps-map/demo/cinque-terre.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -15,7 +35,7 @@
     href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
     crossorigin=""
   />
-  <link rel="stylesheet" href="./styles.css?v=20261209f" />
+  <link rel="stylesheet" href="./styles.css?v=20261209g" />
 </head>
 <body>
   <!-- Full-Bleed Interactive Map Canvas -->
@@ -88,6 +108,23 @@
         </button>
       </div>
     </header>
+
+    <!-- In-App Browser (Facebook / Instagram / LINE) Non-Blocking Guide Banner -->
+    <div id="iab-banner" class="iab-banner" role="region" aria-label="外部瀏覽器開啟建議" hidden>
+      <div class="iab-banner-body">
+        <i data-lucide="external-link" class="iab-banner-icon"></i>
+        <span id="iab-banner-text" class="iab-banner-text">
+          目前在內建瀏覽器中，建議改用外部瀏覽器以完整使用抓 GPS 與匯出功能
+        </span>
+      </div>
+      <div class="iab-banner-actions">
+        <a id="btn-iab-open-ext" class="iab-action-primary" href="#" hidden>外部瀏覽器開啟</a>
+        <button type="button" id="btn-iab-copy-url" class="iab-action-secondary">複製網址</button>
+        <button type="button" id="btn-iab-dismiss" class="iab-dismiss-btn" aria-label="關閉提示">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+    </div>
 
     <!-- Add Custom Spot Banner (Hidden unless active) -->
     <div id="add-spot-banner" class="mode-banner" hidden>
@@ -933,6 +970,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" crossorigin=""></script>
-  <script type="module" src="./app.js?v=20261209f"></script>
+  <script type="module" src="./app.js?v=20261209g"></script>
 </body>
 </html>

@@ -6602,7 +6602,94 @@ async function detectLocalServer() {
   }
 }
 
+function initInAppBrowserGuide() {
+  const banner = $('iab-banner');
+  if (!banner) return;
+
+  try {
+    if (sessionStorage.getItem('footprint_iab_dismissed_v1') === '1') return;
+  } catch {
+    // ignore storage restriction
+  }
+
+  const ua = navigator.userAgent || '';
+  const params = new URLSearchParams(window.location.search);
+  const previewMode = params.get('preview_iab');
+
+  const isFacebook = /FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua);
+  const isInstagram = /Instagram/i.test(ua);
+  const isLine = /Line\//i.test(ua);
+  const isInApp = isFacebook || isInstagram || isLine || Boolean(previewMode);
+  if (!isInApp) return;
+
+  const isAndroid = previewMode === 'android' || (!previewMode && /Android/i.test(ua));
+  const isIOS = previewMode === 'ios' || (!previewMode && /iPhone|iPad|iPod/i.test(ua));
+  const appName = isFacebook ? 'Facebook' : isInstagram ? 'Instagram' : isLine ? 'LINE' : 'App';
+
+  const textEl = $('iab-banner-text');
+  const openExtLink = $('btn-iab-open-ext');
+  const copyBtn = $('btn-iab-copy-url');
+  const dismissBtn = $('btn-iab-dismiss');
+
+  const cleanUrl = window.location.href.replace(/([?&])preview_iab=[^&]*&?/i, '$1').replace(/[?&]$/, '');
+
+  if (isAndroid) {
+    if (textEl) {
+      textEl.textContent = `目前在 ${appName} 內建瀏覽器，選照片抓 GPS 或匯出可能受限，建議改用外部瀏覽器開啟`;
+    }
+    if (openExtLink) {
+      const parsed = new URL(cleanUrl);
+      const scheme = parsed.protocol.replace(':', '') || 'https';
+      const intentUrl = `intent://${parsed.host}${parsed.pathname}${parsed.search}${parsed.hash}#Intent;scheme=${scheme};action=android.intent.action.VIEW;end`;
+      openExtLink.href = intentUrl;
+      openExtLink.hidden = false;
+    }
+  } else if (isIOS) {
+    if (textEl) {
+      textEl.textContent = `目前在 ${appName} 內建瀏覽器，建議點角落「⋯」選擇在 Safari 開啟，以完整使用抓 GPS 與匯出`;
+    }
+    if (openExtLink) openExtLink.hidden = true;
+  } else {
+    if (textEl) {
+      textEl.textContent = `目前在 ${appName} 內建瀏覽器，建議改用 Safari 或 Chrome 開啟以完整使用所有功能`;
+    }
+    if (openExtLink) openExtLink.hidden = true;
+  }
+
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(cleanUrl);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = cleanUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast(isIOS ? '已複製網址，請貼至 Safari 開啟' : '已複製網址，請貼至外部瀏覽器開啟', 3200);
+    } catch {
+      showToast('請長按網址列複製後以瀏覽器開啟', 3200);
+    }
+  });
+
+  dismissBtn?.addEventListener('click', () => {
+    banner.hidden = true;
+    try {
+      sessionStorage.setItem('footprint_iab_dismissed_v1', '1');
+    } catch {
+      // ignore
+    }
+  });
+
+  banner.hidden = false;
+}
+
 async function init() {
+  initInAppBrowserGuide();
   state.hasLocalServer = await detectLocalServer();
   setLocalServerAvailable(state.hasLocalServer);
   document.body.classList.toggle('static-web-mode', !state.hasLocalServer);

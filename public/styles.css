@@ -533,6 +533,113 @@ button {
   height: 15px;
 }
 
+/* In-App Browser (Facebook / Instagram / LINE) Guide Banner */
+.iab-banner {
+  position: absolute;
+  top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+  left: 8px;
+  right: 8px;
+  max-width: 440px;
+  margin-inline: auto;
+  z-index: 540;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(28, 25, 23, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 34px rgba(28, 25, 23, 0.34);
+  color: #faf8f4;
+}
+
+.iab-banner-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.iab-banner-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: #f38b75;
+  flex-shrink: 0;
+}
+
+.iab-banner-text {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(250, 248, 244, 0.94);
+}
+
+.iab-banner-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.iab-action-primary,
+.iab-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.iab-action-primary {
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid transparent;
+}
+
+.iab-action-primary:hover {
+  background: var(--accent-hover);
+}
+
+.iab-action-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #faf8f4;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.iab-action-secondary:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.iab-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: rgba(250, 248, 244, 0.8);
+  flex-shrink: 0;
+}
+
+.iab-dismiss-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.iab-dismiss-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
 /* Add Spot Floating Mode Banner */
 .mode-banner {
   position: absolute;
