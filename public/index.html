@@ -15,7 +15,7 @@
     href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
     crossorigin=""
   />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <!-- Full-Bleed Interactive Map Canvas -->
@@ -531,7 +531,7 @@
       </div>
 
       <!-- Method 1 (Recommended): Local Disk / External Drive & Subfolder Picker -->
-      <div class="local-path-box local-path-primary" id="local-path-dropzone">
+      <div class="local-path-box local-path-primary" id="local-path-dropzone" data-local-server-only>
         <div class="drop-path-banner" id="drop-path-banner" hidden>
           <i data-lucide="folder-input"></i>
           <span>放開即可切換為此資料夾路徑</span>
@@ -543,7 +543,7 @@
             <span>推薦：直讀外接行動硬碟與本機磁碟（原生完整顯示 HEIC 縮圖與 MOV 影片）</span>
           </span>
           <div id="volumes-list" class="volumes-list">
-            <span class="volumes-hint">正在偵測 /Volumes...</span>
+            <span class="volumes-hint">正在偵測外接磁碟...</span>
           </div>
         </div>
 
@@ -636,7 +636,7 @@
       </div>
 
       <div class="local-path-actions">
-        <button type="button" id="btn-rescan-workspace" class="text-action-btn">
+        <button type="button" id="btn-rescan-workspace" class="text-action-btn" data-local-server-only>
           <i data-lucide="rotate-ccw"></i>
           <span>還原掃描預設專案目錄</span>
         </button>
@@ -713,15 +713,15 @@
         <div class="batch-card-head-row">
           <div class="batch-card-head">
             <i data-lucide="layers"></i>
-            <strong>步驟 2：多選勾選本機批次 JSON 累加合併全地圖</strong>
+            <strong>步驟 2：匯入一或多份足跡批次 JSON 累加合併全地圖</strong>
           </div>
-          <div class="folder-nav-mini">
+          <div class="folder-nav-mini" data-local-server-only>
             <button type="button" id="btn-batch-select-all" class="mini-pill-btn">全選</button>
           </div>
         </div>
 
         <!-- Custom JSON Folder Path Filter (optional — default scans footprint-batches/, Downloads, Desktop) -->
-        <div class="local-path-row">
+        <div class="local-path-row" data-local-server-only>
           <input
             type="text"
             id="batch-dir-input"
@@ -736,7 +736,7 @@
         </div>
 
         <!-- In-App Multi-Select Batch JSON List (Works 100% in Built-in Browser & Chrome/Safari!) -->
-        <div id="batch-disk-list" class="batch-disk-list">
+        <div id="batch-disk-list" class="batch-disk-list" data-local-server-only>
           <div class="subfolder-empty">正在搜尋本機批次 JSON 檔案...</div>
         </div>
 
@@ -746,11 +746,11 @@
             <button type="button" data-import-mode="replace">清空後載入</button>
           </div>
           <div class="batch-import-btns">
-            <button type="button" id="btn-import-checked-batches" class="btn-primary" disabled>
+            <button type="button" id="btn-import-checked-batches" class="btn-primary" disabled data-local-server-only>
               <i data-lucide="file-up"></i>
               <span id="btn-import-checked-label">累加匯入已勾選 JSON (0)</span>
             </button>
-            <button type="button" id="btn-delete-checked-batches" class="btn-secondary batch-del-checked-btn" disabled title="刪除已勾選的本機 JSON 檔案">
+            <button type="button" id="btn-delete-checked-batches" class="btn-secondary batch-del-checked-btn" disabled title="刪除已勾選的本機 JSON 檔案" data-local-server-only>
               <i data-lucide="trash-2"></i>
               <span id="btn-delete-checked-label">刪除已勾選</span>
             </button>
@@ -932,6 +932,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" crossorigin=""></script>
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

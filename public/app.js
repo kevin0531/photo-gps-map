@@ -4,6 +4,7 @@ import {
   ensureBrowserMediaThumb,
   ensureBrowserHeicFull,
   createEmbeddedPairDataUrls,
+  setLocalServerAvailable,
 } from './exif-grabber.js';
 import {
   clusterMediaIntoSpots,
@@ -36,6 +37,7 @@ const state = {
   showRoutes: false,         // Default unchecked per user preference
   basemap: 'topo',           // 'topo' | 'osm' | 'satellite' | 'dark'
   addSpotMode: false,
+  hasLocalServer: false,     // Auto-detected at startup; false on static hosting (e.g. GitHub Pages)
   workspaceDir: '',
   smartTwoPhotoAuto: true,   // Auto-curate randomized distinctive photos on large grabs
   smartPhotoTarget: 5,       // User-customizable per-spot photo count (default 5)
@@ -193,6 +195,7 @@ function loadOverridesFromStorage() {
 }
 
 async function syncOverridesFromServer() {
+  if (!state.hasLocalServer) return;
   try {
     const res = await fetch('/api/state');
     if (!res.ok) return;
@@ -271,6 +274,7 @@ function persistOverrides() {
     // ignore
   }
 
+  if (!state.hasLocalServer) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     fetch('/api/state', {
@@ -1216,9 +1220,13 @@ function renderSpotRail() {
   const visibleSpots = getFilteredSpots();
 
   if (visibleSpots.length === 0) {
+    const emptyMsg =
+      state.spots.length === 0
+        ? '直接將照片、影片、資料夾或足跡 JSON 拖曳到地圖上，或點擊右上角「快速抓取 GPS」（0 B 上傳，完全在您的瀏覽器本機運算）。'
+        : '目前篩選條件下沒有景點，可切換篩選或點擊右上角「快速抓取 GPS」。';
     listEl.innerHTML = `
-      <div style="padding: 28px 14px; text-align: center; color: var(--ink-muted); font-size: 13px;">
-        目前篩選條件下沒有景點，可切換篩選或點擊右上角「快速抓取 GPS」。
+      <div style="padding: 28px 14px; text-align: center; color: var(--ink-muted); font-size: 13px; line-height: 1.6;">
+        ${emptyMsg}
       </div>
     `;
     return;
@@ -1863,7 +1871,8 @@ function renderSpotDrawer() {
     !hasDisconnectedDiskPhotos &&
     offlineCandidatesCount === 0;
   const showRelinkBar =
-    (swapCandidatesCount === 0 && c.photos > 0) || offlineCandidatesCount > 0 || hasUnlinkedBatchPhotos;
+    state.hasLocalServer &&
+    ((swapCandidatesCount === 0 && c.photos > 0) || offlineCandidatesCount > 0 || hasUnlinkedBatchPhotos);
 
   const rerollRow = $('drawer-reroll-row');
   if (rerollRow) {
@@ -3611,7 +3620,7 @@ function serializeCandidateMediaItem(m) {
 
 function hydrateImportedCandidateItem(c) {
   if (!c || !c.id) return null;
-  const diskAvailable = c._diskAvailable !== false && Boolean(c.filePath);
+  const diskAvailable = state.hasLocalServer && c._diskAvailable !== false && Boolean(c.filePath);
   const encodedPath = diskAvailable ? encodeURIComponent(c.filePath) : '';
   const liveThumb = encodedPath ? `/api/thumb?file=${encodedPath}&size=480` : '';
   const liveFull = encodedPath
@@ -3793,20 +3802,22 @@ async function exportCurrentBatchJson() {
     const fileName = `足跡批次_${safeFileName}.json`;
     const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
 
-    // 1. Save directly to local ./footprint-batches/ on disk so in-app multi-select import finds it immediately!
+    // 1. When local server is running, also save directly to ./footprint-batches/ on disk
     let savedDiskNote = '';
-    try {
-      const saveRes = await fetch('/api/batches/save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileName, content: jsonStr }),
-      });
-      const saveData = await saveRes.json();
-      if (saveRes.ok && saveData.ok) {
-        savedDiskNote = `・已存至專案批次庫`;
+    if (state.hasLocalServer) {
+      try {
+        const saveRes = await fetch('/api/batches/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName, content: jsonStr }),
+        });
+        const saveData = await saveRes.json();
+        if (saveRes.ok && saveData.ok) {
+          savedDiskNote = `・已存至專案批次庫`;
+        }
+      } catch {
+        // ignore if offline
       }
-    } catch {
-      // ignore if offline
     }
 
     // 2. Also trigger standard browser file download
@@ -3825,8 +3836,10 @@ async function exportCurrentBatchJson() {
     }
     showToast(`已匯出本批 JSON（${exportSpots.length} 景點${candNote}・${formatBytes(blob.size)}・${elapsedSec} s）`, 4200);
 
-    // Immediately refresh the Step 2 in-app checklist so the newly exported batch appears right away!
-    loadDiskBatchJsonList($('batch-dir-input')?.value.trim() || '');
+    // Immediately refresh the Step 2 in-app checklist when running with local server
+    if (state.hasLocalServer) {
+      loadDiskBatchJsonList($('batch-dir-input')?.value.trim() || '');
+    }
   } finally {
     isExportingBatch = false;
     if (exportBtn) exportBtn.disabled = false;
@@ -3917,6 +3930,11 @@ async function deleteBatchJsonPaths(paths = []) {
 let isPickingNativeBatch = false;
 
 async function pickBatchJsonFilesViaNativeFinder() {
+  if (!state.hasLocalServer) {
+    $('input-import-batch-json').value = '';
+    $('input-import-batch-json').click();
+    return;
+  }
   if (isPickingNativeBatch) return;
   isPickingNativeBatch = true;
   const btn = $('btn-pick-batch-json');
@@ -4388,7 +4406,7 @@ function mergeParsedBatchEntries(parsedEntries, mode = 'merge') {
       if (!state.mediaById.has(m.id)) {
         // If server verified the external drive is currently unmounted (_diskAvailable === false),
         // jump straight to embedded offline 360px / 1280px images with ZERO failed HTTP 404 requests!
-        const diskAvailable = m._diskAvailable !== false && Boolean(m.filePath);
+        const diskAvailable = state.hasLocalServer && m._diskAvailable !== false && Boolean(m.filePath);
         const encodedPath = diskAvailable ? encodeURIComponent(m.filePath) : '';
         const liveThumb = encodedPath ? `/api/thumb?file=${encodedPath}&size=480` : '';
         const liveFull = encodedPath
@@ -4625,8 +4643,8 @@ function mergeParsedBatchEntries(parsedEntries, mode = 'merge') {
   }
   showToast(summary, 4800);
 
-  // Automatically reconnect back to verified mounted original folder(s) when older JSONs lacked candidatePool
-  if (autoRelinkDirs.size > 0 && autoRelinkSpotIds.size > 0) {
+  // Automatically reconnect back to verified mounted original folder(s) when local server is running
+  if (state.hasLocalServer && autoRelinkDirs.size > 0 && autoRelinkSpotIds.size > 0) {
     relinkSpotsFromDirectories(Array.from(autoRelinkDirs), {
       targetSpotIds: autoRelinkSpotIds,
       silentIfZero: true,
@@ -4725,8 +4743,8 @@ async function importBatchJsonFiles(fileList, mode = 'merge') {
     }
   }
 
-  // Ask local server which original paths & source folders are mounted (so dragged JSONs get zero-404 disk checks & auto-relink!)
-  if (filePathsToCheck.size > 0 || dirsToCheck.size > 0) {
+  // Ask local server which original paths & source folders are mounted (only when local server is available)
+  if (state.hasLocalServer && (filePathsToCheck.size > 0 || dirsToCheck.size > 0)) {
     try {
       const chkRes = await fetch('/api/batches/check-paths', {
         method: 'POST',
@@ -4973,14 +4991,16 @@ function bindEvents() {
     $('btn-toggle-rail').setAttribute('aria-expanded', String(!collapsed));
   });
 
-  // Open Batch JSON Export & In-App Multi-Select Cumulative Import Dialog
+  // Open Batch JSON Export & Cumulative Import Dialog
   const openBatchDialog = () => {
     $('batch-name-input').value = suggestDefaultBatchName();
     if ($('batch-export-status')) $('batch-export-status').hidden = true;
     if ($('batch-import-status')) $('batch-import-status').hidden = true;
     renderImportedBatchesList();
     $('batch-dialog').showModal();
-    loadDiskBatchJsonList($('batch-dir-input')?.value.trim() || '');
+    if (state.hasLocalServer) {
+      loadDiskBatchJsonList($('batch-dir-input')?.value.trim() || '');
+    }
     refreshIcons();
   };
 
@@ -5146,20 +5166,17 @@ function bindEvents() {
     });
   }
 
-  // Open Grab GPS dialog & refresh mounted external drives + local subfolder picker
-  $('btn-open-grab').addEventListener('click', () => {
+  // Open Grab GPS dialog & refresh mounted external drives + local subfolder picker when local server is running
+  const openGrabDialog = () => {
     $('grab-dialog').showModal();
-    loadMountedVolumes();
-    loadFolderBrowser($('local-dir-input').value.trim() || state.workspaceDir);
+    if (state.hasLocalServer) {
+      loadMountedVolumes();
+      loadFolderBrowser($('local-dir-input').value.trim() || state.workspaceDir);
+    }
     refreshIcons();
-  });
-
-  $('btn-telemetry').addEventListener('click', () => {
-    $('grab-dialog').showModal();
-    loadMountedVolumes();
-    loadFolderBrowser($('local-dir-input').value.trim() || state.workspaceDir);
-    refreshIcons();
-  });
+  };
+  $('btn-open-grab').addEventListener('click', openGrabDialog);
+  $('btn-telemetry').addEventListener('click', openGrabDialog);
 
   // Smart Customizable Representative Photo Picker (Default 5: Random Distinctive + 1 Selfie)
   $('btn-smart-curate-rail').addEventListener('click', () => {
@@ -5806,44 +5823,46 @@ function bindEvents() {
       try {
         const handle = await window.showDirectoryPicker({ mode: 'read' });
 
-        // First collect a few immediate child names to resolve exact disk path when mounted locally
-        const sampleChildren = [];
-        for await (const [name] of handle.entries()) {
-          if (!name.startsWith('.')) {
-            sampleChildren.push(name);
-            if (sampleChildren.length >= 8) break;
+        if (state.hasLocalServer) {
+          // First collect a few immediate child names to resolve exact disk path when mounted locally
+          const sampleChildren = [];
+          for await (const [name] of handle.entries()) {
+            if (!name.startsWith('.')) {
+              sampleChildren.push(name);
+              if (sampleChildren.length >= 8) break;
+            }
           }
-        }
 
-        try {
-          const res = await fetch('/api/resolve-folder', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              folderName: handle.name,
-              sampleChildren,
-              hintDir: $('local-dir-input').value.trim() || state.folderBrowser.currentDir,
-            }),
-          });
-          const resolved = await res.json();
-          if (res.ok && resolved.resolvedPath) {
-            $('local-dir-input').value = resolved.resolvedPath;
-            $('local-subdir-input').value = '';
-            loadFolderBrowser(resolved.resolvedPath);
-            const replace = state.folderBrowser.scanMode === 'replace';
-            const data = await scanLocalServerDirectory(resolved.resolvedPath, true, {
-              recursive: true,
-              replace,
+          try {
+            const res = await fetch('/api/resolve-folder', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                folderName: handle.name,
+                sampleChildren,
+                hintDir: $('local-dir-input').value.trim() || state.folderBrowser.currentDir,
+              }),
             });
-            $('grab-dialog').close();
-            showToast(
-              `已切換並掃描「${handle.name}」：${data.stats.totalFiles} 個來源（${data.stats.gpsFoundCount} 個含 GPS，${data.stats.elapsedMs} ms，0 B 上傳）`,
-              4500
-            );
-            return;
+            const resolved = await res.json();
+            if (res.ok && resolved.resolvedPath) {
+              $('local-dir-input').value = resolved.resolvedPath;
+              $('local-subdir-input').value = '';
+              loadFolderBrowser(resolved.resolvedPath);
+              const replace = state.folderBrowser.scanMode === 'replace';
+              const data = await scanLocalServerDirectory(resolved.resolvedPath, true, {
+                recursive: true,
+                replace,
+              });
+              $('grab-dialog').close();
+              showToast(
+                `已切換並掃描「${handle.name}」：${data.stats.totalFiles} 個來源（${data.stats.gpsFoundCount} 個含 GPS，${data.stats.elapsedMs} ms，0 B 上傳）`,
+                4500
+              );
+              return;
+            }
+          } catch {
+            // fall back seamlessly to pure browser zero-upload scan
           }
-        } catch {
-          // fall back seamlessly to pure browser zero-upload scan
         }
 
         setGrabScanProgress({
@@ -5995,11 +6014,13 @@ function bindEvents() {
     state.excludedMediaIds.clear();
     state.savedOverrides = { spotsById: {}, customSpots: [], excludedMediaIds: [] };
     state.spots = [];
-    await fetch('/api/state', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ spotsById: {}, customSpots: [], excludedMediaIds: [] }),
-    }).catch(() => {});
+    if (state.hasLocalServer) {
+      await fetch('/api/state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ spotsById: {}, customSpots: [], excludedMediaIds: [] }),
+      }).catch(() => {});
+    }
     try {
       await scanLocalServerDirectory('', true, { replace: true });
     } catch {
@@ -6490,17 +6511,17 @@ function bindEvents() {
         }
       };
 
-      if (diskPaths.length > 0) {
+      if (state.hasLocalServer && diskPaths.length > 0) {
         const handled = await ingestDiskPaths(diskPaths);
         if (handled) return;
       }
 
-      // 2. If user dropped Finder folder(s), try resolving their real local disk path first so filePath is preserved!
+      // 2. If user dropped folder(s) while local server is running, resolve their real local disk path first
       const resolvedFolderPaths = [];
       const unresolvedEntries = [];
       if (entries.length > 0) {
         for (const entry of entries) {
-          if (entry.isDirectory) {
+          if (state.hasLocalServer && entry.isDirectory) {
             let resolvedPath = null;
             try {
               const sampleChildren = await readDirectoryEntrySampleNames(entry, 8);
@@ -6571,7 +6592,27 @@ function bindEvents() {
 // Bootstrap
 // ---------------------------------------------------------------------------
 
+async function detectLocalServer() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('static') === '1') return false;
+    const host = window.location.hostname;
+    const isLocalHost = host === '127.0.0.1' || host === 'localhost' || host === '[::1]';
+    if (!isLocalHost || window.location.protocol === 'file:') return false;
+    const res = await fetch('/api/platform', { cache: 'no-store' });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data && typeof data.platform === 'string');
+  } catch {
+    return false;
+  }
+}
+
 async function init() {
+  state.hasLocalServer = await detectLocalServer();
+  setLocalServerAvailable(state.hasLocalServer);
+  document.body.classList.toggle('static-web-mode', !state.hasLocalServer);
+
   try {
     const savedCount = Number(localStorage.getItem('footprint_smart_count_v1'));
     if (Number.isFinite(savedCount) && savedCount >= 1 && savedCount <= 12) {
@@ -6598,10 +6639,14 @@ async function init() {
   loadOverridesFromStorage();
   await syncOverridesFromServer();
 
-  try {
-    await scanLocalServerDirectory('', true);
-  } catch (err) {
-    console.warn('Initial scan skipped:', err);
+  if (state.hasLocalServer) {
+    try {
+      await scanLocalServerDirectory('', true);
+    } catch (err) {
+      console.warn('Initial scan skipped:', err);
+      renderAll();
+    }
+  } else {
     renderAll();
   }
 }

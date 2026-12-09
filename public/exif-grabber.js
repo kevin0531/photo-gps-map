@@ -517,8 +517,13 @@ export async function collectFilesFromDirectoryHandle(dirHandle, depth = 0, out 
   return out;
 }
 
-// On-demand local thumbnail hydrator for Finder-picked HEIC photos & large-batch videos
+// On-demand local thumbnail hydrator for HEIC photos (when local server is running) & videos
 const pendingHydrations = new Map();
+let localServerAvailable = false;
+
+export function setLocalServerAvailable(flag) {
+  localServerAvailable = Boolean(flag);
+}
 
 export async function ensureBrowserMediaThumb(item) {
   if (!item || item.thumbUrl) return item?.thumbUrl || null;
@@ -527,6 +532,7 @@ export async function ensureBrowserMediaThumb(item) {
   const task = (async () => {
     try {
       if (item.isHeicClientOnly && item._fileObj) {
+        if (!localServerAvailable) return null;
         const res = await fetch('/api/heic-preview?size=480', {
           method: 'POST',
           headers: { 'Content-Type': 'application/octet-stream' },
@@ -562,6 +568,7 @@ export async function ensureBrowserMediaThumb(item) {
 export async function ensureBrowserHeicFull(item) {
   if (!item || !item.isHeicClientOnly || !item._fileObj) return item?.fullUrl || null;
   if (item._heicFullUrl) return item._heicFullUrl;
+  if (!localServerAvailable) return item.thumbUrl || item.fullUrl;
   try {
     const res = await fetch('/api/heic-preview?size=1600', {
       method: 'POST',

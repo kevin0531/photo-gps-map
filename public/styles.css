@@ -4468,6 +4468,22 @@ dialog.lightbox-dialog::backdrop {
   }
 }
 
+/* Static Web Mode (GitHub Pages / pure browser zero-upload mode without local Node server) */
+body.static-web-mode [data-local-server-only] {
+  display: none !important;
+}
+
+body.static-web-mode #btn-pick-batch-json {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+body.static-web-mode #btn-pick-batch-json:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
